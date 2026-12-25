@@ -259,7 +259,7 @@
     <string name="options_output_template">Filename template</string>
     <string name="options_output_template_placeholder">%(title)s [%(id)s].%(ext)s</string>
     <string name="options_output_template_helper">e.g. %(title)s [%(id)s].%(ext)s — absolute paths and “..” are stripped automatically.</string>
-    <string name="options_output_template_preview">Will be used: %1$s</string>
+    <string name="options_output_template_preview">Preview:</string>
     <string name="options_section_network">Network &amp; performance</string>
     <string name="options_download_sections">Download sections</string>
     <string name="options_download_sections_placeholder">*00:00:10-00:00:30</string>
@@ -373,7 +373,7 @@
     <string name="settings_concurrent_label">Concurrent downloads</string>
     <string name="settings_concurrent_helper">How many downloads run at the same time (1–3).</string>
     <string name="settings_template_label">Default filename template</string>
-    <string name="settings_template_helper">Used for new links. Preview: %1$s</string>
+    <string name="settings_template_helper">Used for new links. Preview:</string>
     <string name="settings_section_engine">Download engine</string>
     <string name="settings_engine_version_label">Current yt-dlp version</string>
     <string name="settings_engine_channel_label">Update channel</string>

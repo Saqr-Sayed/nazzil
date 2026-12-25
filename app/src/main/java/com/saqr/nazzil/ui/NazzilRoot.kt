@@ -1,6 +1,7 @@
 package com.saqr.nazzil.ui
 
 import android.app.Activity
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -31,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.saqr.nazzil.MainActivity
 import com.saqr.nazzil.data.AppSettings
 import com.saqr.nazzil.data.DownloadTask
 import com.saqr.nazzil.data.TaskFilter
@@ -210,7 +212,15 @@ private fun TabShell(
                         onSetLanguage = { lang ->
                             if (lang != settings.language) {
                                 viewModel.setLanguage(lang)
-                                (context as? Activity)?.recreate()
+                                // Activity.recreate() drops edge-to-edge on this API 35 image, so restart the task cleanly.
+                                val activity = context as? Activity
+                                if (activity != null) {
+                                    val intent = Intent(activity, MainActivity::class.java)
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                                    activity.startActivity(intent)
+                                    activity.finish()
+                                    activity.overridePendingTransition(0, 0)
+                                }
                             }
                         },
                         onSetOutputFolder = viewModel::setOutputFolder,

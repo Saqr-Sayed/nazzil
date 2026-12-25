@@ -58,7 +58,7 @@ import com.saqr.nazzil.ui.components.HelperText
 import com.saqr.nazzil.ui.components.MultiChipGroup
 import com.saqr.nazzil.ui.components.NazzilButton
 import com.saqr.nazzil.ui.components.NazzilCard
-import com.saqr.nazzil.ui.util.ltrIsolated
+import com.saqr.nazzil.ui.components.TemplatePreview
 import com.saqr.nazzil.ui.components.NazzilTopBar
 import com.saqr.nazzil.ui.components.NumberField
 import com.saqr.nazzil.ui.components.OptionSection
@@ -495,7 +495,8 @@ fun OptionsScreen(
                         singleLine = true,
                         ltr = true,
                     )
-                    HelperText(stringResource(R.string.options_output_template_preview, ltrIsolated(templatePreview)))
+                    HelperText(stringResource(R.string.options_output_template_preview))
+                    TemplatePreview(text = templatePreview)
                 }
             }
 

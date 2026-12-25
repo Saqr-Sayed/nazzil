@@ -1,0 +1,73 @@
+نزّل (Nazzil)
+Copyright (C) 2026 Saqr Sayed
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+The full text of the GNU General Public License version 3 is in the LICENSE
+file at the repository root and in the app under assets/licenses/GPL-3.0.txt.
+
+-------------------------------------------------------------------------------
+Third-party components bundled with or used by the app
+-------------------------------------------------------------------------------
+
+yt-dlp
+  License: Unlicense (public domain dedication)
+  Project: https://github.com/yt-dlp/yt-dlp
+  The APK ships the yt-dlp release binary bundled by youtubedl-android
+  (2025.11.12) and can update it from the official yt-dlp release channels
+  (stable / nightly / master).
+
+youtubedl-android 0.18.1
+  Artifacts: io.github.junkfood02.youtubedl-android:library:0.18.1,
+             :ffmpeg:0.18.1, :aria2c:0.18.1
+  License: GNU General Public License v3.0
+  Project: https://github.com/yausername/youtubedl-android
+
+FFmpeg (packaged by youtubedl-android's ffmpeg artifact, built via Termux packages)
+  License: GNU General Public License v3.0
+  Project: https://ffmpeg.org/
+  Packaging build sources: https://github.com/termux/termux-packages
+
+aria2 (aria2c) (packaged by youtubedl-android's aria2c artifact)
+  License: GNU General Public License v2.0 or later
+  Project: https://aria2.github.io/
+
+Python 3.12 runtime and standard library (packaged inside youtubedl-android)
+  License: Python Software Foundation License 2.0
+  Project: https://www.python.org/
+
+QuickJS (libqjs.so, packaged inside youtubedl-android)
+  License: MIT
+  Project: https://bellard.org/quickjs/
+
+AndroidX / Jetpack Compose, Kotlin, kotlinx.coroutines, kotlinx.serialization, Coil
+  License: Apache License 2.0
+  Projects: https://developer.android.com/jetpack, https://kotlinlang.org,
+            https://github.com/Kotlin/kotlinx.coroutines,
+            https://github.com/Kotlin/kotlinx.serialization,
+            https://github.com/coil-kt/coil
+
+Fonts
+  Alexandria — Copyright (c) The Alexandria Project Authors
+  License: SIL Open Font License 1.1
+  Source: https://github.com/google/fonts/tree/main/ofl/alexandria
+
+  IBM Plex Sans Arabic — Copyright (c) IBM Corp.
+  License: SIL Open Font License 1.1
+  Source: https://github.com/google/fonts/tree/main/ofl/ibmplexsansarabic
+
+Full license texts for the above (GPL-3.0, GPL-2.0, Unlicense, PSF-2.0, OFL
+for both fonts, and FFmpeg/aria2 notices) are bundled in the app under
+assets/licenses/ and can be read from Settings -> About -> Licenses.
+
+Nazzil is an independent project and is not affiliated with, endorsed by, or
+sponsored by YouTube, Google, or any other platform. Download only content you
+have the right to download, and respect copyright and each platform's terms of
+service.

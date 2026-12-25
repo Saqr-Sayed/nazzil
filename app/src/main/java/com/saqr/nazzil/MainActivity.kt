@@ -9,7 +9,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.saqr.nazzil.data.SettingsRepository
 import com.saqr.nazzil.di.AppContainer
@@ -45,12 +44,6 @@ class MainActivity : AppCompatActivity() {
                 NazzilRoot(viewModel)
             }
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        // Re-apply after an Activity relaunch (language switch); the recreated window can lose edge-to-edge.
-        WindowCompat.setDecorFitsSystemWindows(window, false)
     }
 
     override fun onNewIntent(intent: Intent) {

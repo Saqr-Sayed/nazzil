@@ -259,7 +259,7 @@
     <string name="options_output_template">قالب اسم الملف</string>
     <string name="options_output_template_placeholder">%(title)s [%(id)s].%(ext)s</string>
     <string name="options_output_template_helper">مثال: %(title)s [%(id)s].%(ext)s — تُحذف المسارات المطلقة و«..» تلقائياً.</string>
-    <string name="options_output_template_preview">سيُستخدم: %1$s</string>
+    <string name="options_output_template_preview">المعاينة:</string>
     <string name="options_section_network">الشبكة والأداء</string>
     <string name="options_download_sections">مقاطع التنزيل</string>
     <string name="options_download_sections_placeholder">*00:00:10-00:00:30</string>
@@ -373,7 +373,7 @@
     <string name="settings_concurrent_label">التنزيلات المتزامنة</string>
     <string name="settings_concurrent_helper">عدد التنزيلات التي تعمل في الوقت نفسه (من 1 إلى 3).</string>
     <string name="settings_template_label">قالب اسم الملف الافتراضي</string>
-    <string name="settings_template_helper">يُستخدم للروابط الجديدة. المعاينة: %1$s</string>
+    <string name="settings_template_helper">يُستخدم للروابط الجديدة. المعاينة:</string>
     <string name="settings_section_engine">محرك التنزيل</string>
     <string name="settings_engine_version_label">إصدار yt-dlp الحالي</string>
     <string name="settings_engine_channel_label">قناة التحديث</string>

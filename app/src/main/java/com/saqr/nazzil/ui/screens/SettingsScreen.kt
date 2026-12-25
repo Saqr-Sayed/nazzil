@@ -81,6 +81,7 @@ import com.saqr.nazzil.ui.components.HelperText
 import com.saqr.nazzil.ui.components.NazzilButton
 import com.saqr.nazzil.ui.components.OptionSection
 import com.saqr.nazzil.ui.components.OptionTextField
+import com.saqr.nazzil.ui.components.TemplatePreview
 import com.saqr.nazzil.ui.theme.LocalNazzilColors
 import com.saqr.nazzil.ui.util.ltrIsolated
 import kotlinx.coroutines.Dispatchers
@@ -266,12 +267,10 @@ fun SettingsScreen(
                             onSetDefaultTemplate(value)
                         },
                         label = stringResource(R.string.settings_template_label),
-                        helper = stringResource(
-                            R.string.settings_template_helper,
-                            ltrIsolated(DownloadArgsBuilder.sanitizeTemplate(templateText)),
-                        ),
+                        helper = stringResource(R.string.settings_template_helper),
                         ltr = true,
                     )
+                    TemplatePreview(text = DownloadArgsBuilder.sanitizeTemplate(templateText))
                 }
             }
 
