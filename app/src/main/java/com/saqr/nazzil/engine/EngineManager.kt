@@ -127,11 +127,28 @@ class EngineManager(context: Context, private val unusedPrefs: SharedPreferences
             val detail = (_state.value as? EngineState.Failed)?.detail ?: "engine not ready"
             return Result.failure(AnalysisException(ErrorCode.ENGINE_INIT, detail))
         }
+        val fast = analyzeOnce(url, noPlaylist, cookiesPath, AnalyzeTuning.YOUTUBE_EXTRACTOR_ARGS)
+        if (fast.isSuccess) {
+            if (!AnalyzeTuning.shouldRetryDefault(fast.getOrThrow().info, null)) return fast
+        } else {
+            val error = fast.exceptionOrNull() as? AnalysisException
+            if (!AnalyzeTuning.shouldRetryDefault(null, error)) return fast
+        }
+        return analyzeOnce(url, noPlaylist, cookiesPath, extractorArgs = null)
+    }
+
+    private suspend fun analyzeOnce(
+        url: String,
+        noPlaylist: Boolean,
+        cookiesPath: String?,
+        extractorArgs: String?,
+    ): Result<AnalysisResult> {
         val processId = "analyze-${UUID.randomUUID()}"
         val builder = StringBuilder()
         val request = YoutubeDLRequest(url).apply {
             addOption("--ignore-config")
             if (!cookiesPath.isNullOrBlank()) addOption("--cookies", cookiesPath)
+            if (!extractorArgs.isNullOrBlank()) addOption("--extractor-args", extractorArgs)
             if (noPlaylist) addOption("--no-playlist")
             addOption("--flat-playlist")
             addOption("--playlist-end", ANALYZE_PLAYLIST_LIMIT)
