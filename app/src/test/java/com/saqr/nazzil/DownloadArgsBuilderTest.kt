@@ -43,10 +43,13 @@ class DownloadArgsBuilderTest {
         assertEquals(2, pIndexes.size)
         assertEquals("home:$outDir", args[pIndexes[0] + 1])
         assertEquals("temp:$temp", args[pIndexes[1] + 1])
-        assertEquals("%(title)s [%(id)s].%(ext)s", args.after("-o"))
+        assertEquals("%(title)s.%(ext)s", args.after("-o"))
         assertEquals("170", args.after("--trim-filenames"))
         assertEquals("10", args.after("--retries"))
         assertTrue(args.contains("--no-overwrites"))
+        assertTrue(args.contains("--embed-thumbnail"))
+        assertTrue(args.contains("--embed-metadata"))
+        assertTrue(args.contains("--embed-chapters"))
         assertFalse(args.contains("-x"))
         assertFalse(args.contains("--write-subs"))
         assertFalse(args.contains("--cookies"))
@@ -175,6 +178,14 @@ class DownloadArgsBuilderTest {
     }
 
     @Test
+    fun embedFlagsCanBeTurnedOff() {
+        val args = build(opts { copy(embedThumbnail = false, embedMetadata = false, embedChapters = false) }).args
+        for (flag in listOf("--embed-thumbnail", "--embed-metadata", "--embed-chapters")) {
+            assertFalse(flag, args.contains(flag))
+        }
+    }
+
+    @Test
     fun thumbnailMetadataChapterFlags() {
         val args = build(opts {
             copy(writeThumbnail = true, embedThumbnail = true, writeInfoJson = true, embedMetadata = true, embedChapters = true, splitChapters = true)
@@ -229,15 +240,15 @@ class DownloadArgsBuilderTest {
     @Test
     fun playlistFolderPrefixesTemplateForFullOrSelectedPlaylist() {
         val allTemplate = build(opts { copy(playlistMode = PlaylistMode.ALL, playlistFolder = true) }).args.after("-o")
-        assertEquals("%(playlist_title)s/%(title)s [%(id)s].%(ext)s", allTemplate)
+        assertEquals("%(playlist_title)s/%(title)s.%(ext)s", allTemplate)
         val selectedTemplate = build(opts {
             copy(playlistMode = PlaylistMode.SELECTED, playlistFolder = true, outputTemplate = "%(title)s.%(ext)s")
         }).args.after("-o")
         assertEquals("%(playlist_title)s/%(title)s.%(ext)s", selectedTemplate)
         val noneTemplate = build(opts { copy(playlistMode = PlaylistMode.NONE, playlistFolder = true) }).args.after("-o")
-        assertEquals("%(title)s [%(id)s].%(ext)s", noneTemplate)
+        assertEquals("%(title)s.%(ext)s", noneTemplate)
         val currentTemplate = build(opts { copy(playlistMode = PlaylistMode.CURRENT, playlistFolder = true) }).args.after("-o")
-        assertEquals("%(title)s [%(id)s].%(ext)s", currentTemplate)
+        assertEquals("%(title)s.%(ext)s", currentTemplate)
     }
 
     @Test
@@ -254,9 +265,9 @@ class DownloadArgsBuilderTest {
 
     @Test
     fun sanitizesTemplate() {
-        assertEquals("%(title)s [%(id)s].%(ext)s", DownloadArgsBuilder.sanitizeTemplate(""))
-        assertEquals("%(title)s [%(id)s].%(ext)s", DownloadArgsBuilder.sanitizeTemplate("   "))
-        assertEquals("%(title)s [%(id)s].%(ext)s", DownloadArgsBuilder.sanitizeTemplate(".."))
+        assertEquals("%(title)s.%(ext)s", DownloadArgsBuilder.sanitizeTemplate(""))
+        assertEquals("%(title)s.%(ext)s", DownloadArgsBuilder.sanitizeTemplate("   "))
+        assertEquals("%(title)s.%(ext)s", DownloadArgsBuilder.sanitizeTemplate(".."))
         assertEquals("etc/x", DownloadArgsBuilder.sanitizeTemplate("  /etc/../x  "))
         assertEquals("a/b", DownloadArgsBuilder.sanitizeTemplate("a/./b"))
         assertEquals("evil/title.%(ext)s", DownloadArgsBuilder.sanitizeTemplate("..\\..\\evil\\\\title.%(ext)s"))

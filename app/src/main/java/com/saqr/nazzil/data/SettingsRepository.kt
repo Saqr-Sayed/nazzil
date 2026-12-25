@@ -32,7 +32,7 @@ class SettingsRepository(context: Context) {
         language = prefs.getString(KEY_LANGUAGE, null) ?: "ar",
         outputFolder = OutputFolder.sanitize(prefs.getString(KEY_OUTPUT_FOLDER, null) ?: OutputFolder.DEFAULT),
         maxConcurrent = (prefs.getInt(KEY_MAX_CONCURRENT, 2)).coerceIn(1, 3),
-        defaultTemplate = prefs.getString(KEY_DEFAULT_TEMPLATE, null) ?: AppSettings().defaultTemplate,
+        defaultTemplate = com.saqr.nazzil.engine.OutputTemplate.migrate(prefs.getString(KEY_DEFAULT_TEMPLATE, null)),
         updateChannel = prefs.getString(KEY_UPDATE_CHANNEL, null) ?: "stable",
         cookiesName = prefs.getString(KEY_COOKIES_NAME, null),
     )

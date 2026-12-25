@@ -51,7 +51,6 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SwapVert
-import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material3.AlertDialog
@@ -93,7 +92,6 @@ import com.saqr.nazzil.R
 import com.saqr.nazzil.data.AppSettings
 import com.saqr.nazzil.data.AppTheme
 import com.saqr.nazzil.data.OutputFolder
-import com.saqr.nazzil.engine.DownloadArgsBuilder
 import com.saqr.nazzil.ui.UpdateUiState
 import com.saqr.nazzil.ui.components.BrandLockup
 import com.saqr.nazzil.ui.components.DropdownOption
@@ -103,7 +101,7 @@ import com.saqr.nazzil.ui.components.HelperText
 import com.saqr.nazzil.ui.components.NazzilButton
 import com.saqr.nazzil.ui.components.NazzilCard
 import com.saqr.nazzil.ui.components.OptionTextField
-import com.saqr.nazzil.ui.components.TemplatePreview
+import com.saqr.nazzil.ui.components.TemplateBlockEditor
 import com.saqr.nazzil.ui.theme.LocalNazzilColors
 import com.saqr.nazzil.ui.util.ltrIsolated
 import kotlinx.coroutines.Dispatchers
@@ -278,18 +276,15 @@ fun SettingsScreen(
                         modifier = Modifier.padding(vertical = 4.dp),
                         color = LocalNazzilColors.current.hairline,
                     )
-                    OptionTextField(
-                        value = templateText,
-                        onValueChange = { value ->
+                    TemplateBlockEditor(
+                        label = stringResource(R.string.settings_template_label),
+                        template = templateText,
+                        onTemplateChange = { value ->
                             templateText = value.take(256)
                             onSetDefaultTemplate(value)
                         },
-                        label = stringResource(R.string.settings_template_label),
                         helper = stringResource(R.string.settings_template_helper),
-                        ltr = true,
-                        labelIcon = Icons.Rounded.TextFields,
                     )
-                    TemplatePreview(text = DownloadArgsBuilder.sanitizeTemplate(templateText))
                 }
             }
 

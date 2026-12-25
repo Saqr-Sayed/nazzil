@@ -99,10 +99,10 @@ data class DownloadOptions(
     val embedSubs: Boolean = false,
     val convertSubs: SubConvert = SubConvert.NONE,
     val writeThumbnail: Boolean = false,
-    val embedThumbnail: Boolean = false,
+    val embedThumbnail: Boolean = true,
     val writeInfoJson: Boolean = false,
-    val embedMetadata: Boolean = false,
-    val embedChapters: Boolean = false,
+    val embedMetadata: Boolean = true,
+    val embedChapters: Boolean = true,
     val splitChapters: Boolean = false,
     val sponsorMode: SponsorMode = SponsorMode.OFF,
     val sponsorCategories: List<String> = listOf("sponsor", "selfpromo", "interaction"),
@@ -127,6 +127,6 @@ data class DownloadOptions(
     val isPlaylistUrl: Boolean = false,
 ) {
     companion object {
-        const val DEFAULT_TEMPLATE = "%(title)s [%(id)s].%(ext)s"
+        const val DEFAULT_TEMPLATE = OutputTemplate.DEFAULT
     }
 }

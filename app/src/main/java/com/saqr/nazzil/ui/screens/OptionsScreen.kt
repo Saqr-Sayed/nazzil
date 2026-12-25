@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.dp
 import com.saqr.nazzil.R
 import com.saqr.nazzil.engine.AudioFormat
 import com.saqr.nazzil.engine.Container
-import com.saqr.nazzil.engine.DownloadArgsBuilder
 import com.saqr.nazzil.engine.DownloadOptions
 import com.saqr.nazzil.engine.QualityPreset
 import com.saqr.nazzil.engine.Recode
@@ -58,7 +57,7 @@ import com.saqr.nazzil.ui.components.HelperText
 import com.saqr.nazzil.ui.components.MultiChipGroup
 import com.saqr.nazzil.ui.components.NazzilButton
 import com.saqr.nazzil.ui.components.NazzilCard
-import com.saqr.nazzil.ui.components.TemplatePreview
+import com.saqr.nazzil.ui.components.TemplateBlockEditor
 import com.saqr.nazzil.ui.components.NazzilTopBar
 import com.saqr.nazzil.ui.components.NumberField
 import com.saqr.nazzil.ui.components.OptionSection
@@ -133,7 +132,6 @@ fun OptionsScreen(
     val audioMode = draft.extractAudio ||
         draft.quality == QualityPreset.AUDIO_MP3 ||
         draft.quality == QualityPreset.AUDIO_M4A
-    val templatePreview = DownloadArgsBuilder.sanitizeTemplate(draft.outputTemplate)
 
     Scaffold(
         modifier = modifier.fillMaxSize().statusBarsPadding(),
@@ -486,17 +484,12 @@ fun OptionsScreen(
                         checked = draft.restrictFilenames,
                         onCheckedChange = { checked -> onUpdate { it.copy(restrictFilenames = checked) } },
                     )
-                    OptionTextField(
-                        value = draft.outputTemplate,
-                        onValueChange = { raw -> onUpdate { it.copy(outputTemplate = raw.take(256)) } },
+                    TemplateBlockEditor(
                         label = stringResource(R.string.options_output_template),
-                        placeholder = stringResource(R.string.options_output_template_placeholder),
+                        template = draft.outputTemplate,
+                        onTemplateChange = { raw -> onUpdate { it.copy(outputTemplate = raw.take(256)) } },
                         helper = stringResource(R.string.options_output_template_helper),
-                        singleLine = true,
-                        ltr = true,
                     )
-                    HelperText(stringResource(R.string.options_output_template_preview))
-                    TemplatePreview(text = templatePreview)
                 }
             }
 
