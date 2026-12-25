@@ -1,17 +1,19 @@
 package com.saqr.nazzil.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,13 +32,13 @@ import com.saqr.nazzil.R
 import com.saqr.nazzil.ui.theme.DisplayBrand
 import com.saqr.nazzil.ui.theme.LocalNazzilColors
 
-/** The Nazzil mark: a bowl of the letter ن with its dot drawn as a falling download arrow. */
+private val BrandInk = Color(0xFF171E1B)
+
+/** The Nazzil mark: a download ring around a falling arrow and tray. */
 @Composable
 fun NazzilMark(
     modifier: Modifier = Modifier,
     size: Dp = 44.dp,
-    containerColor: Color = MaterialTheme.colorScheme.primary,
-    contentColor: Color = MaterialTheme.colorScheme.onPrimary,
     shape: Shape = RoundedCornerShape(size * 0.32f),
     contentDescription: String? = null,
 ) {
@@ -44,14 +46,14 @@ fun NazzilMark(
         modifier = modifier
             .size(size)
             .clip(shape)
-            .background(containerColor),
+            .background(BrandInk)
+            .border(1.dp, Color.White.copy(alpha = 0.12f), shape),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
+        Image(
             painter = painterResource(R.drawable.ic_nazzil_mark),
             contentDescription = contentDescription,
-            tint = contentColor,
-            modifier = Modifier.size(size * 0.66f),
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }
