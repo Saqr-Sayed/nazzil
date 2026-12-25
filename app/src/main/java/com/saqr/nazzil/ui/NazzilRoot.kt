@@ -89,6 +89,7 @@ fun NazzilRoot(viewModel: MainViewModel) {
                 when (nav.screen) {
                     Screen.Analyze -> AnalyzeScreen(
                         state = analysis,
+                        url = homeUrl,
                         draft = draft,
                         canDownload = canDownload,
                         outputFolder = settings.outputFolder,

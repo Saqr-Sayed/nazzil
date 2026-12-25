@@ -30,6 +30,10 @@
 |:---:|:---:|:---:|
 | ![التنزيلات داكن](docs/screenshots/10-downloads-ar-dark.png) | ![الإعدادات داكن](docs/screenshots/11-settings-ar-dark.png) | ![English](docs/screenshots/12-home-en-dark.png) |
 
+| أثناء التحليل | بعد تأخّر الاستجابة | أثناء التحليل (داكن) |
+|:---:|:---:|:---:|
+| ![أثناء التحليل](docs/screenshots/13-analyzing-ar-light.png) | ![انتظار طويل](docs/screenshots/14-analyzing-slow-ar-light.png) | ![أثناء التحليل داكن](docs/screenshots/15-analyzing-ar-dark.png) |
+
 > اللقطات من محاكي Pixel 7 (Android 15 / API 35) بعد تنزيلات حقيقية عبر yt-dlp 2026.12.12.
 
 ---

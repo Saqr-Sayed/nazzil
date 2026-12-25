@@ -51,7 +51,10 @@
 
     <!-- Analyze screen -->
     <string name="analyze_loading_title">Reading the link…</string>
-    <string name="analyze_loading_subtitle">Fetching the title and available formats.</string>
+    <string name="analyze_loading_stage_connect">Connecting to the server…</string>
+    <string name="analyze_loading_stage_extract">Extracting the title and available formats…</string>
+    <string name="analyze_loading_stage_wait">Almost there — large videos and playlists take longer.</string>
+    <string name="analyze_loading_slow_hint">The site is taking a while to respond. Keep waiting — if it fails, you can retry from the next screen.</string>
     <string name="analyze_error_title">Could not analyze the link</string>
     <string name="analyze_error_retry">Try again</string>
     <string name="analyze_error_show_details">Show technical details</string>

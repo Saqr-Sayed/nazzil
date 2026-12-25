@@ -237,11 +237,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * --no-playlist so the "current video only" mode has real metadata and formats.
      */
     private suspend fun runAnalysis(parsed: UrlInput.Parsed): Result<AnalysisState.Success> {
-        val first = container.engine.analyze(parsed.url).getOrElse { return Result.failure(it) }
+        val cookiesPath = container.settings.cookiesFile()?.absolutePath
+        val first = container.engine.analyze(parsed.url, cookiesPath = cookiesPath).getOrElse { return Result.failure(it) }
         val isPlaylistResponse = PlaylistRules.isPlaylistResponse(first)
 
         if (parsed.hasVideoParam && parsed.hasListParam && isPlaylistResponse) {
-            val video = container.engine.analyze(parsed.url, noPlaylist = true).getOrNull()
+            val video = container.engine.analyze(parsed.url, noPlaylist = true, cookiesPath = cookiesPath).getOrNull()
             if (video != null) {
                 val entries = first.entries.take(ANALYZE_ENTRY_LIMIT)
                 val merged = video.copy(

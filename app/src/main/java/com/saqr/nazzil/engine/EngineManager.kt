@@ -116,7 +116,11 @@ class EngineManager(context: Context, private val unusedPrefs: SharedPreferences
             ?: throw IllegalStateException("empty version output")
     }
 
-    suspend fun analyze(url: String, noPlaylist: Boolean = false): Result<MediaInfo> {
+    suspend fun analyze(
+        url: String,
+        noPlaylist: Boolean = false,
+        cookiesPath: String? = null,
+    ): Result<MediaInfo> {
         if (!ensureReady()) {
             val detail = (_state.value as? EngineState.Failed)?.detail ?: "engine not ready"
             return Result.failure(AnalysisException(ErrorCode.ENGINE_INIT, detail))
@@ -125,6 +129,7 @@ class EngineManager(context: Context, private val unusedPrefs: SharedPreferences
         val builder = StringBuilder()
         val request = YoutubeDLRequest(url).apply {
             addOption("--ignore-config")
+            if (!cookiesPath.isNullOrBlank()) addOption("--cookies", cookiesPath)
             if (noPlaylist) addOption("--no-playlist")
             addOption("--flat-playlist")
             addOption("--playlist-end", ANALYZE_PLAYLIST_LIMIT)

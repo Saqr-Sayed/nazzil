@@ -1,16 +1,36 @@
 package com.saqr.nazzil.ui.screens
 
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -19,6 +39,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,6 +49,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -41,6 +63,8 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.Refresh
@@ -49,7 +73,6 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +86,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -70,16 +94,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.saqr.nazzil.R
@@ -95,6 +129,7 @@ import com.saqr.nazzil.ui.AnalysisState
 import com.saqr.nazzil.ui.components.FormatSheet
 import com.saqr.nazzil.ui.components.NazzilButton
 import com.saqr.nazzil.ui.components.NazzilCard
+import com.saqr.nazzil.ui.components.NazzilMark
 import com.saqr.nazzil.ui.components.NazzilTopBar
 import com.saqr.nazzil.ui.components.PillChip
 import com.saqr.nazzil.ui.components.QualityBadge
@@ -106,6 +141,7 @@ import com.saqr.nazzil.ui.util.formatUploadDate
 import com.saqr.nazzil.ui.util.formatViews
 import com.saqr.nazzil.ui.util.optionsSummary
 import com.saqr.nazzil.ui.util.qualityLabel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
@@ -159,6 +195,7 @@ private val presetSpecs = listOf(
 @Composable
 fun AnalyzeScreen(
     state: AnalysisState,
+    url: String,
     draft: DownloadOptions,
     canDownload: Boolean,
     outputFolder: String,
@@ -227,21 +264,37 @@ fun AnalyzeScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { inner ->
         Box(modifier = Modifier.fillMaxSize().padding(inner)) {
-            when (state) {
-                AnalysisState.Idle, AnalysisState.Loading -> AnalyzeSkeleton()
-                is AnalysisState.Failed -> AnalyzeError(state = state, onRetry = onRetry)
-                is AnalysisState.Success -> AnalyzeContent(
-                    state = state,
-                    draft = draft,
-                    outputFolder = outputFolder,
-                    onSelectPreset = onSelectPreset,
-                    onOpenFormats = { showFormats = true },
-                    onSetPlaylistMode = onSetPlaylistMode,
-                    onToggleEntry = onToggleEntry,
-                    onSelectAllEntries = onSelectAllEntries,
-                    onSetPlaylistFolder = onSetPlaylistFolder,
-                    onOpenOptions = onOpenOptions,
-                )
+            AnimatedContent(
+                targetState = state,
+                contentKey = { current ->
+                    when (current) {
+                        AnalysisState.Idle, AnalysisState.Loading -> "loading"
+                        is AnalysisState.Failed -> "error"
+                        is AnalysisState.Success -> "success"
+                    }
+                },
+                transitionSpec = {
+                    (fadeIn(tween(420)) + slideInVertically(tween(420)) { it / 18 }) togetherWith
+                        (fadeOut(tween(180)) + slideOutVertically(tween(180)) { -it / 24 })
+                },
+                label = "analysisState",
+            ) { current ->
+                when (current) {
+                    AnalysisState.Idle, AnalysisState.Loading -> AnalyzeLoading(url = url)
+                    is AnalysisState.Failed -> AnalyzeError(state = current, onRetry = onRetry)
+                    is AnalysisState.Success -> AnalyzeContent(
+                        state = current,
+                        draft = draft,
+                        outputFolder = outputFolder,
+                        onSelectPreset = onSelectPreset,
+                        onOpenFormats = { showFormats = true },
+                        onSetPlaylistMode = onSetPlaylistMode,
+                        onToggleEntry = onToggleEntry,
+                        onSelectAllEntries = onSelectAllEntries,
+                        onSetPlaylistFolder = onSetPlaylistFolder,
+                        onOpenOptions = onOpenOptions,
+                    )
+                }
             }
         }
     }
@@ -258,7 +311,8 @@ fun AnalyzeScreen(
 }
 
 @Composable
-private fun AnalyzeSkeleton() {
+private fun AnalyzeLoading(url: String) {
+    val host = remember(url) { Uri.parse(url).host?.removePrefix("www.").orEmpty() }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -266,34 +320,308 @@ private fun AnalyzeSkeleton() {
             .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        SkeletonBox(
-            modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f),
-            shape = RoundedCornerShape(26.dp),
-        )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(20.dp),
-                strokeWidth = 2.5.dp,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Spacer(Modifier.width(12.dp))
-            Column {
-                Text(
-                    text = stringResource(R.string.analyze_loading_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+        ScanHero(host = host)
+        LoadingStatus()
+        LoadingQualityPreview()
+        LoadingOptionsPreview()
+    }
+}
+
+@Composable
+private fun ScanHero(host: String) {
+    val scheme = MaterialTheme.colorScheme
+    val colors = LocalNazzilColors.current
+    val transition = rememberInfiniteTransition(label = "scanHero")
+    val wave by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2800, easing = LinearEasing)),
+        label = "wave",
+    )
+    val glint by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing)),
+        label = "glint",
+    )
+    val bob by transition.animateFloat(
+        initialValue = -1f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1700, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "bob",
+    )
+    val dark = scheme.background.luminance() < 0.5f
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(16f / 9f)
+            .clip(RoundedCornerShape(26.dp))
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        scheme.primaryContainer,
+                        colors.accentSoft,
+                        scheme.tertiaryContainer,
+                    )
                 )
-                Text(
-                    text = stringResource(R.string.analyze_loading_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            ),
+    ) {
+        Canvas(modifier = Modifier.matchParentSize()) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            val haloRadius = size.minDimension * 0.52f
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(scheme.surface.copy(alpha = if (dark) 0.28f else 0.62f), Color.Transparent),
+                    center = center,
+                    radius = haloRadius,
+                ),
+                radius = haloRadius,
+                center = center,
+            )
+            val maxRadius = size.minDimension * 0.62f
+            repeat(3) { index ->
+                val raw = (wave + index / 3f) % 1f
+                val radius = maxRadius * (0.32f + raw * 0.68f)
+                drawCircle(
+                    color = scheme.primary.copy(alpha = (1f - raw) * 0.34f),
+                    radius = radius,
+                    center = center,
+                    style = Stroke(width = 1.5.dp.toPx()),
+                )
+            }
+            val band = size.width * 0.34f
+            val x = -band + (size.width + band * 2f) * glint
+            rotate(degrees = -16f, pivot = center) {
+                drawRect(
+                    brush = Brush.horizontalGradient(
+                        colors = listOf(
+                            Color.Transparent,
+                            Color.White.copy(alpha = if (dark) 0.10f else 0.30f),
+                            Color.Transparent,
+                        ),
+                        startX = x,
+                        endX = x + band,
+                    ),
+                    topLeft = Offset(x, -size.height * 0.5f),
+                    size = Size(band, size.height * 2f),
                 )
             }
         }
-        SkeletonBox(Modifier.fillMaxWidth(0.86f).height(26.dp))
-        SkeletonBox(Modifier.fillMaxWidth(0.55f).height(18.dp))
-        SkeletonBox(Modifier.fillMaxWidth().height(150.dp), shape = RoundedCornerShape(26.dp))
-        SkeletonBox(Modifier.fillMaxWidth().height(96.dp), shape = RoundedCornerShape(26.dp))
+        Box(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .graphicsLayer { translationY = bob * 5.dp.toPx() },
+        ) {
+            NazzilMark(
+                modifier = Modifier
+                    .shadow(14.dp, RoundedCornerShape(22.dp))
+                    .clip(RoundedCornerShape(22.dp)),
+                size = 72.dp,
+                shape = RoundedCornerShape(22.dp),
+            )
+        }
+        if (host.isNotBlank()) {
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(12.dp),
+                shape = CircleShape,
+                color = scheme.surface.copy(alpha = if (dark) 0.82f else 0.88f),
+                contentColor = scheme.onSurfaceVariant,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Link,
+                        contentDescription = null,
+                        tint = scheme.primary,
+                        modifier = Modifier.size(15.dp),
+                    )
+                    Text(
+                        text = host,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 180.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LoadingStatus() {
+    var stage by remember { mutableIntStateOf(0) }
+    var showSlow by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(2_400)
+        stage = 1
+        delay(4_200)
+        stage = 2
+        delay(3_200)
+        showSlow = true
+    }
+    val scheme = MaterialTheme.colorScheme
+    val colors = LocalNazzilColors.current
+    val pulse by rememberInfiniteTransition(label = "statusPulse").animateFloat(
+        initialValue = 0.35f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(700), RepeatMode.Reverse),
+        label = "pulse",
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Box(
+                Modifier
+                    .size(9.dp)
+                    .graphicsLayer { alpha = pulse }
+                    .background(scheme.primary, CircleShape),
+            )
+            Text(
+                text = stringResource(R.string.analyze_loading_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = scheme.onSurface,
+            )
+        }
+        CometBar()
+        AnimatedContent(
+            targetState = stage,
+            transitionSpec = { fadeIn(tween(260)) togetherWith fadeOut(tween(160)) },
+            label = "loadingStage",
+        ) { current ->
+            val textRes = when (current) {
+                0 -> R.string.analyze_loading_stage_connect
+                1 -> R.string.analyze_loading_stage_extract
+                else -> R.string.analyze_loading_stage_wait
+            }
+            Text(
+                text = stringResource(textRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurfaceVariant,
+            )
+        }
+        AnimatedVisibility(
+            visible = showSlow,
+            enter = fadeIn(tween(320)) + expandVertically(tween(320)),
+            exit = fadeOut(),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(colors.accentSoft)
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Info,
+                    contentDescription = null,
+                    tint = scheme.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = stringResource(R.string.analyze_loading_slow_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onAccentSoft,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CometBar() {
+    val scheme = MaterialTheme.colorScheme
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val progress by rememberInfiniteTransition(label = "comet").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            tween(1500, easing = CubicBezierEasing(0.45f, 0.05f, 0.35f, 1f)),
+        ),
+        label = "cometProgress",
+    )
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(6.dp)
+            .clip(RoundedCornerShape(3.dp))
+            .background(scheme.surfaceVariant),
+    ) {
+        val beam = size.width * 0.38f
+        val travel = (size.width + beam) * progress - beam
+        val startX = if (rtl) size.width - travel - beam else travel
+        drawRect(
+            brush = Brush.horizontalGradient(
+                colors = listOf(Color.Transparent, scheme.primary, scheme.tertiary, Color.Transparent),
+                startX = startX,
+                endX = startX + beam,
+            ),
+            topLeft = Offset(startX, 0f),
+            size = Size(beam, size.height),
+        )
+    }
+}
+
+@Composable
+private fun LoadingQualityPreview() {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = scheme.surface,
+        border = BorderStroke(1.dp, LocalNazzilColors.current.hairline),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            SkeletonBox(Modifier.fillMaxWidth(0.38f).height(16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                repeat(4) {
+                    SkeletonBox(
+                        modifier = Modifier.height(34.dp).weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                    )
+                }
+            }
+            SkeletonBox(Modifier.fillMaxWidth().height(64.dp), shape = RoundedCornerShape(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun LoadingOptionsPreview() {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, LocalNazzilColors.current.hairline),
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            SkeletonBox(Modifier.size(40.dp), shape = RoundedCornerShape(12.dp))
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SkeletonBox(Modifier.fillMaxWidth(0.72f).height(14.dp))
+                SkeletonBox(Modifier.fillMaxWidth(0.45f).height(12.dp))
+            }
+        }
     }
 }
 
