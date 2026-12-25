@@ -258,12 +258,12 @@
     <string name="options_restrict_filenames_desc">أحرف إنجليزية وأرقام فقط، بلا رموز.</string>
     <string name="options_output_template">قالب اسم الملف</string>
     <string name="options_output_template_placeholder">%(title)s [%(id)s].%(ext)s</string>
-    <string name="options_output_template_helper">مثال: %(title)s [%(id)s].%(ext)s — تُحذف المسارات المطلقة و«..» تلقائياً.</string>
+    <string name="options_output_template_helper">تُحذف المسارات المطلقة و«..» تلقائياً.</string>
     <string name="options_output_template_preview">المعاينة:</string>
     <string name="options_section_network">الشبكة والأداء</string>
     <string name="options_download_sections">مقاطع التنزيل</string>
     <string name="options_download_sections_placeholder">*00:00:10-00:00:30</string>
-    <string name="options_download_sections_helper">اتركه فارغاً للملف كاملاً. الصيغة: *من-إلى (مثال: *00:00:10-00:00:30).</string>
+    <string name="options_download_sections_helper">اتركه فارغاً للملف كاملاً. الصيغة: نجمة ثم وقت البداية ثم شرطة ثم وقت النهاية، مثل \u2066*00:00:10-00:00:30\u2069.</string>
     <string name="options_max_filesize">الحد الأقصى للحجم</string>
     <string name="options_max_filesize_placeholder">بلا حد</string>
     <string name="options_max_filesize_helper">تخطّي الملفات الأكبر من هذا الحجم.</string>

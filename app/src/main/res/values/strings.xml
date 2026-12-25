@@ -258,12 +258,12 @@
     <string name="options_restrict_filenames_desc">ASCII letters, digits and dashes only.</string>
     <string name="options_output_template">Filename template</string>
     <string name="options_output_template_placeholder">%(title)s [%(id)s].%(ext)s</string>
-    <string name="options_output_template_helper">e.g. %(title)s [%(id)s].%(ext)s — absolute paths and “..” are stripped automatically.</string>
+    <string name="options_output_template_helper">Absolute paths and “..” are stripped automatically.</string>
     <string name="options_output_template_preview">Preview:</string>
     <string name="options_section_network">Network &amp; performance</string>
     <string name="options_download_sections">Download sections</string>
     <string name="options_download_sections_placeholder">*00:00:10-00:00:30</string>
-    <string name="options_download_sections_helper">Leave empty for the full file. Format: *start-end (e.g. *00:00:10-00:00:30).</string>
+    <string name="options_download_sections_helper">Leave empty for the full file. Format: *start-end (e.g. \u2066*00:00:10-00:00:30\u2069).</string>
     <string name="options_max_filesize">Maximum file size</string>
     <string name="options_max_filesize_placeholder">No limit</string>
     <string name="options_max_filesize_helper">Skip files larger than this size.</string>
