@@ -3,11 +3,6 @@ package com.saqr.nazzil.ui
 import android.app.Activity
 import android.content.Intent
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -22,7 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,11 +35,9 @@ import com.saqr.nazzil.ui.components.NazzilBottomBar
 import com.saqr.nazzil.ui.components.PaperBackground
 import com.saqr.nazzil.ui.screens.AnalyzeScreen
 import com.saqr.nazzil.ui.screens.DownloadsScreen
-import com.saqr.nazzil.ui.screens.EngineInitScreen
 import com.saqr.nazzil.ui.screens.HomeScreen
 import com.saqr.nazzil.ui.screens.OptionsScreen
 import com.saqr.nazzil.ui.screens.SettingsScreen
-import kotlinx.coroutines.launch
 
 @Composable
 fun NazzilRoot(viewModel: MainViewModel) {
@@ -66,75 +58,60 @@ fun NazzilRoot(viewModel: MainViewModel) {
     val updateState by viewModel.updateState.collectAsStateWithLifecycle()
     val updatesBlocked by viewModel.updatesBlocked.collectAsStateWithLifecycle()
     val homeError = homeErrorRes?.let { stringResource(it) }
-    val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
     LaunchedEffect(Unit) { container.engine.initialize() }
     BackHandler(enabled = nav.screen != Screen.None) { viewModel.closeScreen() }
 
+    val version = (engineState as? EngineState.Ready)?.version
     PaperBackground {
-        AnimatedContent(
-            targetState = engineState is EngineState.Ready,
-            transitionSpec = { fadeIn(tween(320)) togetherWith fadeOut(tween(200)) },
-            label = "engineGate",
-        ) { ready ->
-            if (!ready) {
-                EngineInitScreen(
-                    phase = (engineState as? EngineState.Initializing)?.phase,
-                    failedDetail = (engineState as? EngineState.Failed)?.detail,
-                    onRetry = { scope.launch { container.engine.initialize() } },
-                )
-            } else {
-                val version = (engineState as? EngineState.Ready)?.version
-                when (nav.screen) {
-                    Screen.Analyze -> AnalyzeScreen(
-                        state = analysis,
-                        url = homeUrl,
-                        draft = draft,
-                        canDownload = canDownload,
-                        outputFolder = settings.outputFolder,
-                        messages = viewModel.messages,
-                        onBack = viewModel::closeScreen,
-                        onRetry = viewModel::retryAnalyze,
-                        onSelectPreset = viewModel::selectPreset,
-                        onSelectFormat = viewModel::selectFormat,
-                        onClearSelectedFormat = viewModel::clearSelectedFormat,
-                        onSetPlaylistMode = viewModel::setPlaylistMode,
-                        onToggleEntry = viewModel::togglePlaylistEntry,
-                        onSelectAllEntries = viewModel::selectAllEntries,
-                        onSetPlaylistFolder = viewModel::setPlaylistFolder,
-                        onOpenOptions = viewModel::openOptions,
-                        onDownload = viewModel::enqueueAndStart,
-                    )
-                    Screen.Options -> OptionsScreen(
-                        draft = draft,
-                        hasPlaylist = (analysis as? AnalysisState.Success)?.isPlaylist == true,
-                        cookiesName = settings.cookiesName,
-                        onUpdate = viewModel::updateDraft,
-                        onReset = viewModel::resetOptions,
-                        onDone = { viewModel.applyOptions(draft) },
-                        onBack = viewModel::closeScreen,
-                    )
-                    Screen.None -> TabShell(
-                        viewModel = viewModel,
-                        nav = nav,
-                        version = version,
-                        homeUrl = homeUrl,
-                        homeError = homeError,
-                        analyzing = analysis is AnalysisState.Loading,
-                        activeTask = activeTask,
-                        recentCompleted = recentCompleted,
-                        allTasks = allTasks,
-                        filteredTasks = filteredTasks,
-                        taskFilter = taskFilter,
-                        onOpenFile = { viewModel.openTask(context, it) },
-                        onShareFile = { viewModel.shareTask(context, it) },
-                        settings = settings,
-                        updateState = updateState,
-                        updatesBlocked = updatesBlocked,
-                    )
-                }
-            }
+        when (nav.screen) {
+            Screen.Analyze -> AnalyzeScreen(
+                state = analysis,
+                url = homeUrl,
+                draft = draft,
+                canDownload = canDownload,
+                outputFolder = settings.outputFolder,
+                messages = viewModel.messages,
+                onBack = viewModel::closeScreen,
+                onRetry = viewModel::retryAnalyze,
+                onSelectPreset = viewModel::selectPreset,
+                onSelectFormat = viewModel::selectFormat,
+                onClearSelectedFormat = viewModel::clearSelectedFormat,
+                onSetPlaylistMode = viewModel::setPlaylistMode,
+                onToggleEntry = viewModel::togglePlaylistEntry,
+                onSelectAllEntries = viewModel::selectAllEntries,
+                onSetPlaylistFolder = viewModel::setPlaylistFolder,
+                onOpenOptions = viewModel::openOptions,
+                onDownload = viewModel::enqueueAndStart,
+            )
+            Screen.Options -> OptionsScreen(
+                draft = draft,
+                hasPlaylist = (analysis as? AnalysisState.Success)?.isPlaylist == true,
+                cookiesName = settings.cookiesName,
+                onUpdate = viewModel::updateDraft,
+                onReset = viewModel::resetOptions,
+                onDone = { viewModel.applyOptions(draft) },
+                onBack = viewModel::closeScreen,
+            )
+            Screen.None -> TabShell(
+                viewModel = viewModel,
+                nav = nav,
+                version = version,
+                homeUrl = homeUrl,
+                homeError = homeError,
+                analyzing = analysis is AnalysisState.Loading,
+                activeTask = activeTask,
+                recentCompleted = recentCompleted,
+                allTasks = allTasks,
+                filteredTasks = filteredTasks,
+                taskFilter = taskFilter,
+                onOpenFile = { viewModel.openTask(context, it) },
+                onShareFile = { viewModel.shareTask(context, it) },
+                settings = settings,
+                updateState = updateState,
+                updatesBlocked = updatesBlocked,
+            )
         }
     }
 }
