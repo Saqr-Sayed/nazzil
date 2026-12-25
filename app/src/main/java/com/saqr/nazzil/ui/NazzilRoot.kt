@@ -25,17 +25,19 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.saqr.nazzil.R
 import com.saqr.nazzil.data.DownloadTask
+import com.saqr.nazzil.data.TaskFilter
 import com.saqr.nazzil.engine.EngineState
 import com.saqr.nazzil.ui.components.NazzilBottomBar
-import com.saqr.nazzil.ui.components.NazzilTopBar
 import com.saqr.nazzil.ui.components.PaperBackground
 import com.saqr.nazzil.ui.screens.AnalyzeScreen
+import com.saqr.nazzil.ui.screens.DownloadsScreen
 import com.saqr.nazzil.ui.screens.EngineInitScreen
 import com.saqr.nazzil.ui.screens.HomeScreen
 import com.saqr.nazzil.ui.screens.OptionsScreen
@@ -54,8 +56,12 @@ fun NazzilRoot(viewModel: MainViewModel) {
     val settings by container.settings.settings.collectAsStateWithLifecycle()
     val activeTask by viewModel.activeTask.collectAsStateWithLifecycle()
     val recentCompleted by viewModel.recentCompleted.collectAsStateWithLifecycle()
+    val allTasks by viewModel.tasks.collectAsStateWithLifecycle()
+    val filteredTasks by viewModel.filteredTasks.collectAsStateWithLifecycle()
+    val taskFilter by viewModel.taskFilter.collectAsStateWithLifecycle()
     val homeError = homeErrorRes?.let { stringResource(it) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     LaunchedEffect(Unit) { container.engine.initialize() }
     BackHandler(enabled = nav.screen != Screen.None) { viewModel.closeScreen() }
@@ -111,6 +117,11 @@ fun NazzilRoot(viewModel: MainViewModel) {
                         analyzing = analysis is AnalysisState.Loading,
                         activeTask = activeTask,
                         recentCompleted = recentCompleted,
+                        allTasks = allTasks,
+                        filteredTasks = filteredTasks,
+                        taskFilter = taskFilter,
+                        onOpenFile = { viewModel.openTask(context, it) },
+                        onShareFile = { viewModel.shareTask(context, it) },
                     )
                 }
             }
@@ -128,6 +139,11 @@ private fun TabShell(
     analyzing: Boolean,
     activeTask: DownloadTask?,
     recentCompleted: List<DownloadTask>,
+    allTasks: List<DownloadTask>,
+    filteredTasks: List<DownloadTask>,
+    taskFilter: TaskFilter,
+    onOpenFile: (DownloadTask) -> Unit,
+    onShareFile: (DownloadTask) -> Unit,
 ) {
     val stateHolder = rememberSaveableStateHolder()
     Scaffold(
@@ -152,12 +168,27 @@ private fun TabShell(
                         recentCompleted = recentCompleted,
                         analyzing = analyzing,
                         onSubmit = viewModel::submitHomeUrl,
-                        onOpenDownloads = { viewModel.selectTab(Tab.DOWNLOADS) },
-                        onOpenRecent = viewModel::openTask,
-                        onShowAllDownloads = { viewModel.selectTab(Tab.DOWNLOADS) },
+                        onOpenDownloads = viewModel::showDownloads,
+                        onOpenRecent = onOpenFile,
+                        onShowAllDownloads = viewModel::showDownloads,
                         modifier = Modifier.fillMaxSize(),
                     )
-                    Tab.DOWNLOADS -> TabPlaceholder(stringResource(R.string.tab_downloads))
+                    Tab.DOWNLOADS -> DownloadsScreen(
+                        allTasks = allTasks,
+                        tasks = filteredTasks,
+                        filter = taskFilter,
+                        onFilterChange = viewModel::setTaskFilter,
+                        messages = viewModel.messages,
+                        onPause = viewModel::pauseTask,
+                        onResume = viewModel::resumeTask,
+                        onRetry = viewModel::retryTask,
+                        onRemove = viewModel::removeTask,
+                        onDeleteFile = viewModel::deleteFile,
+                        onOpen = onOpenFile,
+                        onShare = onShareFile,
+                        onNewDownload = { viewModel.selectTab(Tab.HOME) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
                     Tab.SETTINGS -> TabPlaceholder(stringResource(R.string.tab_settings))
                 }
             }

@@ -41,6 +41,7 @@ import com.saqr.nazzil.engine.FormatRow
 import com.saqr.nazzil.ui.theme.LocalNazzilColors
 import com.saqr.nazzil.ui.util.autoQualityLabel
 import com.saqr.nazzil.ui.util.formatBytes
+import com.saqr.nazzil.ui.util.ltrIsolated
 import kotlin.math.roundToInt
 
 private enum class FormatFilter { ALL, VIDEO, AUDIO }
@@ -200,7 +201,7 @@ private fun FormatOptionRow(row: FormatRow, selected: Boolean, onClick: () -> Un
     }
     val subtitle = listOfNotNull(
         row.codecLabel,
-        row.sizeBytes?.let { formatBytes(it) }?.takeIf { it.isNotBlank() },
+        row.sizeBytes?.let { ltrIsolated(formatBytes(it)) }?.takeIf { it.isNotBlank() },
         stringResource(R.string.format_id, row.formatId),
     ).joinToString(" · ")
 

@@ -1,14 +1,21 @@
 package com.saqr.nazzil.ui
 
 import android.app.Application
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.saqr.nazzil.NazzilApp
 import com.saqr.nazzil.R
 import com.saqr.nazzil.data.DownloadTask
+import com.saqr.nazzil.data.TaskFilter
 import com.saqr.nazzil.data.TaskStatus
+import com.saqr.nazzil.data.filterTasks
 import com.saqr.nazzil.di.AppContainer
 import com.saqr.nazzil.downloads.DownloadService
+import com.saqr.nazzil.downloads.FileActions
 import com.saqr.nazzil.engine.AnalysisException
 import com.saqr.nazzil.engine.AudioFormat
 import com.saqr.nazzil.engine.DownloadArgsBuilder
@@ -111,6 +118,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var enqueueJob: Job? = null
 
     val tasks: StateFlow<List<DownloadTask>> = container.taskStore.tasks
+
+    private val _taskFilter = MutableStateFlow(TaskFilter.ALL)
+    val taskFilter: StateFlow<TaskFilter> = _taskFilter.asStateFlow()
+
+    val filteredTasks: StateFlow<List<DownloadTask>> =
+        combine(tasks, _taskFilter) { list, filter -> filterTasks(list, filter) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val activeTask: StateFlow<DownloadTask?> = tasks
         .map { list -> list.firstOrNull { it.status.isActive } }
@@ -430,7 +444,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 return@launch
             }
             DownloadService.start(getApplication())
-            _nav.value = NavState(tab = Tab.DOWNLOADS, screen = Screen.None)
+            showDownloads()
             _analysis.value = AnalysisState.Idle
             _draft.value = DownloadOptions()
         }
@@ -438,6 +452,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun selectTab(tab: Tab) {
         _nav.update { it.copy(tab = tab, screen = Screen.None) }
+    }
+
+    /** Opens the Downloads tab with the "All" filter so fresh or notified tasks are always visible. */
+    fun showDownloads() {
+        _taskFilter.value = TaskFilter.ALL
+        _nav.value = NavState(tab = Tab.DOWNLOADS, screen = Screen.None)
     }
 
     fun closeScreen() {
@@ -457,9 +477,93 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _nav.value = NavState(tab = Tab.HOME, screen = Screen.None)
     }
 
-    /** Real open/share actions live in Task 12; for now jump to the downloads list. */
-    fun openTask(task: DownloadTask) {
-        selectTab(Tab.DOWNLOADS)
+    fun setTaskFilter(filter: TaskFilter) {
+        _taskFilter.value = filter
+    }
+
+    /** Opens the finished file with whichever app handles its MIME type. [context] must be the Activity. */
+    fun openTask(context: Context, task: DownloadTask) {
+        val intent = FileActions.viewIntent(context, task)
+        if (intent == null) {
+            toast(R.string.downloads_file_missing)
+            return
+        }
+        try {
+            context.startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            toast(R.string.downloads_no_app)
+        }
+    }
+
+    /** Shares the finished file from the Activity context so Back returns to Nazzil. */
+    fun shareTask(context: Context, task: DownloadTask) {
+        val send = FileActions.shareIntent(context, task)
+        if (send == null) {
+            toast(R.string.downloads_file_missing)
+            return
+        }
+        val chooser = Intent.createChooser(send, context.getString(R.string.downloads_share_chooser))
+        try {
+            context.startActivity(chooser)
+        } catch (e: ActivityNotFoundException) {
+            toast(R.string.downloads_no_app)
+        }
+    }
+
+    /** Pauses an active task; the partial file stays on disk for a later resume. */
+    fun pauseTask(id: String) {
+        viewModelScope.launch {
+            val task = container.taskStore.get(id) ?: return@launch
+            if (!task.status.isActive) return@launch
+            container.taskStore.markPaused(id)
+            DownloadService.stopProcess(getApplication(), id)
+        }
+    }
+
+    /** Re-queues a paused or failed task and makes sure the service is running. */
+    fun resumeTask(id: String) {
+        viewModelScope.launch {
+            container.taskStore.requeue(id) ?: return@launch
+            DownloadService.start(getApplication())
+        }
+    }
+
+    fun retryTask(id: String) = resumeTask(id)
+
+    /** Removes a task from the list; any running process for it is cancelled first. */
+    fun removeTask(id: String) {
+        viewModelScope.launch {
+            val task = container.taskStore.get(id) ?: return@launch
+            val wasActive = task.status.isActive
+            if (wasActive) container.taskStore.markPaused(id)
+            container.taskStore.delete(id)
+            if (wasActive || task.status == TaskStatus.QUEUED) {
+                DownloadService.stopProcess(getApplication(), id)
+            }
+        }
+    }
+
+    /** Deletes the downloaded file (single, non-playlist, inside public Downloads) and keeps the record. */
+    fun deleteFile(task: DownloadTask) {
+        viewModelScope.launch {
+            val root = container.settings.publicDownloadsDir()
+            if (!FileActions.canDelete(task, root)) {
+                _messages.tryEmit(R.string.downloads_delete_failed)
+                return@launch
+            }
+            val file = File(task.outputPath!!)
+            val deleted = withContext(Dispatchers.IO) { file.isFile && file.delete() }
+            if (deleted) {
+                container.taskStore.clearOutput(task.id)
+                _messages.tryEmit(R.string.downloads_file_deleted)
+            } else {
+                _messages.tryEmit(R.string.downloads_delete_failed)
+            }
+        }
+    }
+
+    private fun toast(resId: Int) {
+        Toast.makeText(getApplication(), resId, Toast.LENGTH_SHORT).show()
     }
 
     companion object {

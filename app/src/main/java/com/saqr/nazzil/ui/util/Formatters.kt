@@ -63,3 +63,6 @@ fun formatUploadDate(raw: String?): String? {
 /** Percentage text with Latin digits for the progress rows. */
 fun formatPercent(progress: Float): String =
     String.format(Locale.US, "%d%%", abs(progress).coerceIn(0f, 100f).toInt())
+
+/** Wraps a Latin/numeric value in LRM marks so it keeps its internal order inside RTL text. */
+fun ltrIsolated(value: String): String = if (value.isEmpty()) value else "\u200E$value\u200E"

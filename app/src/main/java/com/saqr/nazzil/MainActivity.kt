@@ -56,7 +56,7 @@ class MainActivity : AppCompatActivity() {
         if (intent == null) return
         if (intent.getBooleanExtra(EXTRA_OPEN_DOWNLOADS, false)) {
             intent.removeExtra(EXTRA_OPEN_DOWNLOADS)
-            viewModel.selectTab(Tab.DOWNLOADS)
+            viewModel.showDownloads()
             return
         }
         if (intent.action == Intent.ACTION_SEND && intent.type?.startsWith("text/") == true) {

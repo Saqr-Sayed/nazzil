@@ -78,6 +78,7 @@ import com.saqr.nazzil.ui.util.formatBytes
 import com.saqr.nazzil.ui.util.formatEta
 import com.saqr.nazzil.ui.util.formatPercent
 import com.saqr.nazzil.ui.util.formatSpeed
+import com.saqr.nazzil.ui.util.ltrIsolated
 
 @Composable
 fun HomeScreen(
@@ -400,10 +401,10 @@ private fun ActiveDownloadCard(task: DownloadTask, onOpenDownloads: () -> Unit) 
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val remaining = formatEta(task.etaSeconds).takeIf { it.isNotEmpty() }
-                        ?.let { stringResource(R.string.home_eta_left, it) }
+                        ?.let { stringResource(R.string.home_eta_left, ltrIsolated(it)) }
                     val meta = buildList {
-                        add(formatPercent(task.progress))
-                        formatSpeed(task.speedBytesPerSec).takeIf { it.isNotEmpty() }?.let(::add)
+                        add(ltrIsolated(formatPercent(task.progress)))
+                        formatSpeed(task.speedBytesPerSec).takeIf { it.isNotEmpty() }?.let { add(ltrIsolated(it)) }
                         remaining?.let(::add)
                     }.joinToString(" · ")
                     Text(
@@ -554,7 +555,7 @@ private fun RecentCard(task: DownloadTask, onClick: () -> Unit) {
                     val size = formatBytes(task.fileSizeBytes)
                     if (size.isNotEmpty()) {
                         Text(
-                            text = size,
+                            text = ltrIsolated(size),
                             style = MaterialTheme.typography.labelSmall,
                             color = scheme.onSurfaceVariant,
                         )
