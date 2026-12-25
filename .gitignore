@@ -1,3 +1,14 @@
+# Android / Gradle
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+captures/
+.cxx/
+.DS_Store
 
 # Beads / Dolt files (added by bd init)
 .dolt/
