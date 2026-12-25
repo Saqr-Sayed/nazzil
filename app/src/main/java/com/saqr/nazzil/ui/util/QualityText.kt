@@ -3,6 +3,7 @@ package com.saqr.nazzil.ui.util
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.saqr.nazzil.R
+import com.saqr.nazzil.engine.AudioFormat
 import com.saqr.nazzil.engine.Container
 import com.saqr.nazzil.engine.DownloadOptions
 import com.saqr.nazzil.engine.FormatRow
@@ -16,13 +17,17 @@ private fun isAudioMode(o: DownloadOptions): Boolean =
     o.extractAudio || o.quality == QualityPreset.AUDIO_MP3 || o.quality == QualityPreset.AUDIO_M4A
 
 @Composable
+private fun audioFormatName(o: DownloadOptions): String =
+    if (o.audioFormat == AudioFormat.BEST) stringResource(R.string.analyze_audio_only_value) else o.audioFormat.displayName
+
+@Composable
 private fun audioExtractLabel(o: DownloadOptions): String {
     val quality = if (o.audioQuality <= 0) {
         stringResource(R.string.analyze_audio_quality_best)
     } else {
         stringResource(R.string.analyze_audio_quality_value, o.audioQuality.coerceIn(0, 10))
     }
-    return stringResource(R.string.analyze_audio_extract_value, o.audioFormat.displayName, quality)
+    return stringResource(R.string.analyze_audio_extract_value, audioFormatName(o), quality)
 }
 
 @Composable
@@ -87,7 +92,7 @@ fun optionsSummary(o: DownloadOptions): String {
     if (o.recode != Recode.NONE) {
         parts += stringResource(R.string.analyze_options_summary_recode, o.recode.ytName!!.uppercase())
     }
-    if (isAudioMode(o)) parts += stringResource(R.string.analyze_options_summary_audio, o.audioFormat.displayName)
+    if (isAudioMode(o)) parts += stringResource(R.string.analyze_options_summary_audio, audioFormatName(o))
     if (o.writeSubs || o.writeAutoSubs || o.embedSubs) {
         parts += stringResource(
             if (o.embedSubs) R.string.analyze_options_summary_subs_embedded else R.string.analyze_options_summary_subs,

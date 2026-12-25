@@ -38,6 +38,7 @@ import com.saqr.nazzil.ui.components.PaperBackground
 import com.saqr.nazzil.ui.screens.AnalyzeScreen
 import com.saqr.nazzil.ui.screens.EngineInitScreen
 import com.saqr.nazzil.ui.screens.HomeScreen
+import com.saqr.nazzil.ui.screens.OptionsScreen
 import kotlinx.coroutines.launch
 
 @Composable
@@ -92,8 +93,13 @@ fun NazzilRoot(viewModel: MainViewModel) {
                         onOpenOptions = viewModel::openOptions,
                         onDownload = viewModel::enqueueAndStart,
                     )
-                    Screen.Options -> SimplePlaceholder(
-                        title = stringResource(R.string.options_title),
+                    Screen.Options -> OptionsScreen(
+                        draft = draft,
+                        hasPlaylist = (analysis as? AnalysisState.Success)?.isPlaylist == true,
+                        cookiesName = settings.cookiesName,
+                        onUpdate = viewModel::updateDraft,
+                        onReset = viewModel::resetOptions,
+                        onDone = { viewModel.applyOptions(draft) },
                         onBack = viewModel::closeScreen,
                     )
                     Screen.None -> TabShell(
@@ -186,23 +192,4 @@ private fun TabPlaceholder(title: String) {
     }
 }
 
-@Composable
-private fun SimplePlaceholder(title: String, onBack: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .statusBarsPadding(),
-    ) {
-        Box(Modifier.padding(horizontal = 8.dp)) {
-            NazzilTopBar(title = title, onBack = onBack)
-        }
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(
-                text = stringResource(R.string.placeholder_coming_soon),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
 
