@@ -25,6 +25,7 @@
     <string name="init_retry">Try again</string>
     <string name="init_footer">Runs locally on your device · no accounts, no tracking</string>
     <string name="init_footer_detail">The first launch takes a little longer while the engine is unpacked once.</string>
+    <string name="home_header_pill">Video • audio • playlists</string>
     <string name="home_url_placeholder">Paste a link…</string>
     <string name="home_clear">Clear</string>
     <string name="cd_paste">Paste from clipboard</string>

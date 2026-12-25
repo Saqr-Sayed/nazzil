@@ -90,50 +90,91 @@ fun HomeScreen(
     onShowAllDownloads: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    LazyColumn(
+    Column(
         modifier = modifier
             .fillMaxSize()
             .statusBarsPadding()
             .imePadding(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        item(key = "header") { BrandLockup() }
-        item(key = "input") {
-            LinkInputCard(
-                url = url,
-                onUrlChange = onUrlChange,
-                onPaste = onPaste,
-                error = error,
-                analyzing = analyzing,
-                onSubmit = onSubmit,
-            )
-        }
-        if (activeTask != null) {
-            item(key = "active") {
-                ActiveDownloadCard(task = activeTask, onOpenDownloads = onOpenDownloads)
+        LazyColumn(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            item(key = "header") { HomeHeader(Modifier.padding(bottom = 8.dp)) }
+            item(key = "input") {
+                LinkInputCard(
+                    url = url,
+                    onUrlChange = onUrlChange,
+                    onPaste = onPaste,
+                    error = error,
+                    analyzing = analyzing,
+                    onSubmit = onSubmit,
+                )
+            }
+            if (activeTask != null) {
+                item(key = "active") {
+                    ActiveDownloadCard(task = activeTask, onOpenDownloads = onOpenDownloads)
+                }
+            }
+            item(key = "features") { FeatureGrid() }
+            item(key = "recent") {
+                RecentSection(
+                    recent = recentCompleted,
+                    onOpenRecent = onOpenRecent,
+                    onShowAll = onShowAllDownloads,
+                )
             }
         }
-        item(key = "features") { FeatureGrid() }
-        item(key = "recent") {
-            RecentSection(
-                recent = recentCompleted,
-                onOpenRecent = onOpenRecent,
-                onShowAll = onShowAllDownloads,
-            )
+        PrivacyNote(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 10.dp),
+        )
+    }
+}
+
+@Composable
+private fun HomeHeader(modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BrandLockup(markSize = 38.dp)
+        Spacer(Modifier.width(10.dp))
+        Box(
+            modifier = Modifier.weight(1f),
+            contentAlignment = Alignment.CenterEnd,
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = scheme.secondaryContainer.copy(alpha = 0.55f),
+            ) {
+                Text(
+                    text = stringResource(R.string.home_header_pill),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = scheme.onSecondaryContainer,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                )
+            }
         }
-        item(key = "privacy") { PrivacyNote() }
     }
 }
 
 @Composable
 private fun FeatureGrid() {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FeatureItem(Icons.Rounded.Public, stringResource(R.string.feature_sites), Modifier.weight(1f))
             FeatureItem(Icons.Rounded.HighQuality, stringResource(R.string.feature_quality), Modifier.weight(1f))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FeatureItem(Icons.Rounded.Subtitles, stringResource(R.string.feature_subs), Modifier.weight(1f))
             FeatureItem(Icons.Rounded.SkipNext, stringResource(R.string.feature_sponsor), Modifier.weight(1f))
         }
@@ -151,9 +192,9 @@ private fun FeatureItem(icon: ImageVector, label: String, modifier: Modifier = M
         border = BorderStroke(1.dp, colors.hairline.copy(alpha = 0.8f)),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 11.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Icon(
                 imageVector = icon,
@@ -249,7 +290,7 @@ private fun LinkInputCard(
                 disabledContainerColor = scheme.surface,
             ),
         )
-        Spacer(Modifier.height(if (error == null) 12.dp else 4.dp))
+        Spacer(Modifier.height(if (error == null) 8.dp else 4.dp))
         NazzilButton(
             text = stringResource(R.string.home_analyze),
             onClick = onSubmit,
@@ -258,7 +299,7 @@ private fun LinkInputCard(
             icon = Icons.Rounded.AutoAwesome,
         )
         if (analyzing) {
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.home_analyzing),
                 style = MaterialTheme.typography.bodySmall,
@@ -387,7 +428,7 @@ private fun RecentSection(
     onOpenRecent: (DownloadTask) -> Unit,
     onShowAll: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SectionTitle(
             text = stringResource(R.string.home_recent_title),
             trailing = if (recent.isNotEmpty()) {
@@ -518,14 +559,12 @@ private fun RecentCard(task: DownloadTask, onClick: () -> Unit) {
 }
 
 @Composable
-private fun PrivacyNote() {
+private fun PrivacyNote(modifier: Modifier = Modifier) {
     Text(
         text = stringResource(R.string.home_privacy),
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
         textAlign = TextAlign.Center,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 4.dp),
+        modifier = modifier,
     )
 }

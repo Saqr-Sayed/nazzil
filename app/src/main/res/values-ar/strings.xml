@@ -25,6 +25,7 @@
     <string name="init_retry">إعادة المحاولة</string>
     <string name="init_footer">يعمل محلياً على جهازك · بلا حسابات ولا تتبّع</string>
     <string name="init_footer_detail">أول تشغيل يستغرق وقتاً أطول قليلاً لأن المحرك يُفكّ مرة واحدة.</string>
+    <string name="home_header_pill">فيديو • صوت • قوائم تشغيل</string>
     <string name="home_url_placeholder">الصق الرابط هنا…</string>
     <string name="home_clear">مسح</string>
     <string name="cd_paste">لصق من الحافظة</string>
