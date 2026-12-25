@@ -4,11 +4,15 @@ import android.app.Application
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.saqr.nazzil.NazzilApp
 import com.saqr.nazzil.R
+import com.saqr.nazzil.data.AppSettings
+import com.saqr.nazzil.data.AppTheme
 import com.saqr.nazzil.data.DownloadTask
 import com.saqr.nazzil.data.TaskFilter
 import com.saqr.nazzil.data.TaskStatus
@@ -28,6 +32,7 @@ import com.saqr.nazzil.engine.MediaInfo
 import com.saqr.nazzil.engine.PlaylistMode
 import com.saqr.nazzil.engine.PlaylistRules
 import com.saqr.nazzil.engine.QualityPreset
+import com.saqr.nazzil.engine.UpdateOutcome
 import com.saqr.nazzil.engine.UrlInput
 import java.io.File
 import java.util.UUID
@@ -80,6 +85,14 @@ sealed interface AnalysisState {
     data class Failed(val code: ErrorCode, val detail: String) : AnalysisState
 }
 
+sealed interface UpdateUiState {
+    data object Idle : UpdateUiState
+    data object Running : UpdateUiState
+
+    /** Message is kept as a resource id so the Activity-localized context renders it in the UI language. */
+    data class Done(val messageRes: Int, val arg: String? = null, val success: Boolean) : UpdateUiState
+}
+
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val nazzilApp = app as NazzilApp
     val container: AppContainer = nazzilApp.container
@@ -118,6 +131,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var enqueueJob: Job? = null
 
     val tasks: StateFlow<List<DownloadTask>> = container.taskStore.tasks
+
+    val settings: StateFlow<AppSettings> = container.settings.settings
+
+    /** True while a download is queued or running; engine updates are blocked then. */
+    val updatesBlocked: StateFlow<Boolean> = tasks
+        .map { list -> list.any { it.status == TaskStatus.QUEUED || it.status.isActive } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    private val _updateState = MutableStateFlow<UpdateUiState>(UpdateUiState.Idle)
+    val updateState: StateFlow<UpdateUiState> = _updateState.asStateFlow()
 
     private val _taskFilter = MutableStateFlow(TaskFilter.ALL)
     val taskFilter: StateFlow<TaskFilter> = _taskFilter.asStateFlow()
@@ -183,6 +206,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         quality = QualityPreset.BEST,
                         playlistMode = PlaylistRules.defaultMode(success.isPlaylist, success.watchAndList),
                         isPlaylistUrl = success.isPlaylist,
+                        outputTemplate = container.settings.settings.value.defaultTemplate,
                         outputDir = container.settings.resolveOutputDir().absolutePath,
                     )
                     _analysis.value = success
@@ -383,6 +407,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 isPlaylistUrl = cur.isPlaylistUrl,
                 playlistMode = cur.playlistMode,
                 playlistItems = cur.playlistItems,
+                outputTemplate = container.settings.settings.value.defaultTemplate,
             )
         }
     }
@@ -485,13 +510,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun openTask(context: Context, task: DownloadTask) {
         val intent = FileActions.viewIntent(context, task)
         if (intent == null) {
-            toast(R.string.downloads_file_missing)
+            toast(context, R.string.downloads_file_missing)
             return
         }
         try {
             context.startActivity(intent)
         } catch (e: ActivityNotFoundException) {
-            toast(R.string.downloads_no_app)
+            toast(context, R.string.downloads_no_app)
         }
     }
 
@@ -499,14 +524,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun shareTask(context: Context, task: DownloadTask) {
         val send = FileActions.shareIntent(context, task)
         if (send == null) {
-            toast(R.string.downloads_file_missing)
+            toast(context, R.string.downloads_file_missing)
             return
         }
         val chooser = Intent.createChooser(send, context.getString(R.string.downloads_share_chooser))
         try {
             context.startActivity(chooser)
         } catch (e: ActivityNotFoundException) {
-            toast(R.string.downloads_no_app)
+            toast(context, R.string.downloads_no_app)
         }
     }
 
@@ -562,8 +587,62 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun toast(resId: Int) {
-        Toast.makeText(getApplication(), resId, Toast.LENGTH_SHORT).show()
+    fun setTheme(theme: AppTheme) = container.settings.setTheme(theme)
+
+    /** Saving is enough: the Activity is recreated by the caller and re-reads the language in attachBaseContext. */
+    fun setLanguage(language: String) = container.settings.setLanguage(language)
+
+    fun setOutputFolder(folder: String) = container.settings.setOutputFolder(folder)
+
+    fun setMaxConcurrent(value: Int) = container.settings.setMaxConcurrent(value)
+
+    fun setDefaultTemplate(template: String) = container.settings.setDefaultTemplate(template)
+
+    fun setUpdateChannel(channel: String) = container.settings.setUpdateChannel(channel)
+
+    fun updateEngine() {
+        if (_updateState.value is UpdateUiState.Running) return
+        if (container.taskStore.hasActiveOrQueued()) {
+            _updateState.value = UpdateUiState.Done(R.string.engine_update_busy, success = false)
+            return
+        }
+        _updateState.value = UpdateUiState.Running
+        viewModelScope.launch {
+            val outcome = container.engine.update(container.settings.settings.value.updateChannel)
+            _updateState.value = when (outcome) {
+                is UpdateOutcome.Updated ->
+                    UpdateUiState.Done(R.string.engine_update_done, outcome.version, true)
+                is UpdateOutcome.UpToDate ->
+                    UpdateUiState.Done(R.string.engine_update_uptodate, outcome.version, true)
+                is UpdateOutcome.RolledBack ->
+                    UpdateUiState.Done(R.string.engine_update_rolled_back, outcome.detail.take(400), false)
+                is UpdateOutcome.Failed ->
+                    UpdateUiState.Done(R.string.engine_update_failed, outcome.detail.take(400), false)
+            }
+        }
+    }
+
+    fun pickCookies(uri: Uri) {
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                val name = runCatching {
+                    getApplication<Application>().contentResolver
+                        .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                        ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+                }.getOrNull()
+                container.settings.saveCookies(uri, name)
+            }
+            _messages.tryEmit(if (result.isSuccess) R.string.settings_cookies_saved else R.string.settings_cookies_failed)
+        }
+    }
+
+    fun clearCookies() {
+        container.settings.clearCookies()
+        _messages.tryEmit(R.string.settings_cookies_cleared)
+    }
+
+    private fun toast(context: Context, resId: Int) {
+        Toast.makeText(context, context.getString(resId), Toast.LENGTH_SHORT).show()
     }
 
     companion object {

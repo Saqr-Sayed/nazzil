@@ -1,5 +1,6 @@
 package com.saqr.nazzil.ui
 
+import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -30,7 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.saqr.nazzil.R
+import com.saqr.nazzil.data.AppSettings
 import com.saqr.nazzil.data.DownloadTask
 import com.saqr.nazzil.data.TaskFilter
 import com.saqr.nazzil.engine.EngineState
@@ -41,6 +42,7 @@ import com.saqr.nazzil.ui.screens.DownloadsScreen
 import com.saqr.nazzil.ui.screens.EngineInitScreen
 import com.saqr.nazzil.ui.screens.HomeScreen
 import com.saqr.nazzil.ui.screens.OptionsScreen
+import com.saqr.nazzil.ui.screens.SettingsScreen
 import kotlinx.coroutines.launch
 
 @Composable
@@ -59,6 +61,8 @@ fun NazzilRoot(viewModel: MainViewModel) {
     val allTasks by viewModel.tasks.collectAsStateWithLifecycle()
     val filteredTasks by viewModel.filteredTasks.collectAsStateWithLifecycle()
     val taskFilter by viewModel.taskFilter.collectAsStateWithLifecycle()
+    val updateState by viewModel.updateState.collectAsStateWithLifecycle()
+    val updatesBlocked by viewModel.updatesBlocked.collectAsStateWithLifecycle()
     val homeError = homeErrorRes?.let { stringResource(it) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -122,6 +126,9 @@ fun NazzilRoot(viewModel: MainViewModel) {
                         taskFilter = taskFilter,
                         onOpenFile = { viewModel.openTask(context, it) },
                         onShareFile = { viewModel.shareTask(context, it) },
+                        settings = settings,
+                        updateState = updateState,
+                        updatesBlocked = updatesBlocked,
                     )
                 }
             }
@@ -144,8 +151,12 @@ private fun TabShell(
     taskFilter: TaskFilter,
     onOpenFile: (DownloadTask) -> Unit,
     onShareFile: (DownloadTask) -> Unit,
+    settings: AppSettings,
+    updateState: UpdateUiState,
+    updatesBlocked: Boolean,
 ) {
     val stateHolder = rememberSaveableStateHolder()
+    val context = LocalContext.current
     Scaffold(
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -189,36 +200,30 @@ private fun TabShell(
                         onNewDownload = { viewModel.selectTab(Tab.HOME) },
                         modifier = Modifier.fillMaxSize(),
                     )
-                    Tab.SETTINGS -> TabPlaceholder(stringResource(R.string.tab_settings))
+                    Tab.SETTINGS -> SettingsScreen(
+                        settings = settings,
+                        engineVersion = version,
+                        updateState = updateState,
+                        updatesBlocked = updatesBlocked,
+                        messages = viewModel.messages,
+                        onSetTheme = viewModel::setTheme,
+                        onSetLanguage = { lang ->
+                            if (lang != settings.language) {
+                                viewModel.setLanguage(lang)
+                                (context as? Activity)?.recreate()
+                            }
+                        },
+                        onSetOutputFolder = viewModel::setOutputFolder,
+                        onSetMaxConcurrent = viewModel::setMaxConcurrent,
+                        onSetDefaultTemplate = viewModel::setDefaultTemplate,
+                        onSetUpdateChannel = viewModel::setUpdateChannel,
+                        onUpdateEngine = viewModel::updateEngine,
+                        onPickCookies = viewModel::pickCookies,
+                        onClearCookies = viewModel::clearCookies,
+                        modifier = Modifier.fillMaxSize(),
+                    )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun TabPlaceholder(title: String) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .padding(horizontal = 24.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.placeholder_coming_soon),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
         }
     }
 }

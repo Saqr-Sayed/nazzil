@@ -1,0 +1,15 @@
+FFmpeg
+======
+
+The FFmpeg binaries bundled with Nazzil are provided by the youtubedl-android
+"ffmpeg" artifact (io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1), which
+packages FFmpeg built for Android via the Termux packages build.
+
+FFmpeg is free software licensed under the GNU General Public License,
+version 3 (GPL-3.0). The full license text is included in this app under
+"GPL-3.0". FFmpeg is a trademark of Fabrice Bellard, originator of the FFmpeg
+project.
+
+Project: https://ffmpeg.org/
+Source for the FFmpeg build: https://github.com/termux/termux-packages
+Source for the packaging library: https://github.com/yausername/youtubedl-android
