@@ -117,6 +117,13 @@ class SettingsRepository(context: Context) {
     companion object {
         const val PREFS_NAME = "nazzil_settings"
         const val COOKIES_FILE = "cookies.txt"
+
+        /** Language stored in prefs, Arabic unless the user explicitly picked English. */
+        fun savedLanguage(context: Context): String =
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(KEY_LANGUAGE, null)
+                ?.takeIf { it == "en" } ?: "ar"
+
         private const val MAX_COOKIES_BYTES = 2L * 1024 * 1024
         private const val KEY_THEME = "theme"
         private const val KEY_LANGUAGE = "language"

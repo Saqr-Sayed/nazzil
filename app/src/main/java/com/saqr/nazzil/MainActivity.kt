@@ -1,6 +1,8 @@
 package com.saqr.nazzil
 
+import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -8,16 +10,29 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.saqr.nazzil.data.SettingsRepository
 import com.saqr.nazzil.di.AppContainer
 import com.saqr.nazzil.ui.MainViewModel
 import com.saqr.nazzil.ui.NazzilRoot
 import com.saqr.nazzil.ui.Tab
 import com.saqr.nazzil.ui.theme.NazzilTheme
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
     private val viewModel: MainViewModel by viewModels()
     private val container: AppContainer
         get() = (application as NazzilApp).container
+
+    /** Arabic is the default regardless of device language; English is opt-in from Settings. */
+    override fun attachBaseContext(newBase: Context) {
+        val tag = SettingsRepository.savedLanguage(newBase)
+        val locale = Locale.forLanguageTag(tag)
+        val config = Configuration(newBase.resources.configuration).apply {
+            setLocale(locale)
+            setLayoutDirection(locale)
+        }
+        super.attachBaseContext(newBase.createConfigurationContext(config))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
