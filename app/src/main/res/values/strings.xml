@@ -26,4 +26,31 @@
     <string name="init_retry">Try again</string>
     <string name="init_footer">Runs locally on your device · no accounts, no tracking</string>
     <string name="init_footer_detail">The first launch takes a little longer while the engine is unpacked once.</string>
+    <string name="home_kicker">Download, without the noise</string>
+    <string name="home_hero_title">From a link…\nto your file.</string>
+    <string name="home_hero_subtitle">Video, audio, playlists and subtitles — the full power of yt-dlp in a calm, Arabic-first interface.</string>
+    <string name="home_input_label">Video or playlist link</string>
+    <string name="home_url_placeholder">Paste the link here…\ne.g. youtube.com/watch?v=…</string>
+    <string name="home_clear">Clear</string>
+    <string name="cd_paste">Paste from clipboard</string>
+    <string name="home_analyze">Analyze link</string>
+    <string name="home_analyzing">Reading the link and preparing your options…</string>
+    <string name="home_input_helper">Works with 1,000+ sites</string>
+    <string name="home_error_invalid">Enter a valid link starting with http or https.</string>
+    <string name="feature_sites">1,000+ sites</string>
+    <string name="feature_quality">Up to 4K quality</string>
+    <string name="feature_subs">Subtitles &amp; audio</string>
+    <string name="feature_sponsor">SponsorBlock skips</string>
+    <string name="home_active_title">Downloading now</string>
+    <string name="home_active_processing">Finishing up…</string>
+    <string name="home_active_open">View downloads</string>
+    <string name="home_eta_left">%1$s left</string>
+    <string name="home_recent_title">Recently downloaded</string>
+    <string name="home_recent_all">See all</string>
+    <string name="home_recent_empty_title">Nothing here yet</string>
+    <string name="home_recent_empty_body">Your first download will show up here, ready to open and share.</string>
+    <string name="cd_open_task">Open file</string>
+    <string name="home_privacy">Your links and files stay on your device. No accounts, no tracking.</string>
+    <string name="analyze_title">Analyze link</string>
+    <string name="options_title">Advanced options</string>
 </resources>

@@ -26,4 +26,31 @@
     <string name="init_retry">إعادة المحاولة</string>
     <string name="init_footer">يعمل محلياً على جهازك · بلا حسابات ولا تتبّع</string>
     <string name="init_footer_detail">أول تشغيل يستغرق وقتاً أطول قليلاً لأن المحرك يُفكّ مرة واحدة.</string>
+    <string name="home_kicker">تنزيل بلا ضجيج</string>
+    <string name="home_hero_title">من رابط…\nإلى ملفك.</string>
+    <string name="home_hero_subtitle">فيديو، صوت، قوائم تشغيل وترجمات — بمزايا yt-dlp كاملة، بواجهة عربية هادئة.</string>
+    <string name="home_input_label">رابط الفيديو أو قائمة التشغيل</string>
+    <string name="home_url_placeholder">الصق الرابط هنا…\nمثال: youtube.com/watch?v=…</string>
+    <string name="home_clear">مسح</string>
+    <string name="cd_paste">لصق من الحافظة</string>
+    <string name="home_analyze">تحليل الرابط</string>
+    <string name="home_analyzing">نقرأ الرابط ونجهّز خياراتك…</string>
+    <string name="home_input_helper">يعمل مع أكثر من 1000 موقع</string>
+    <string name="home_error_invalid">أدخل رابطاً صحيحاً يبدأ بـ http أو https.</string>
+    <string name="feature_sites">أكثر من 1000 موقع</string>
+    <string name="feature_quality">جودات حتى 4K</string>
+    <string name="feature_subs">ترجمات وصوت</string>
+    <string name="feature_sponsor">تخطّي الرعايات</string>
+    <string name="home_active_title">قيد التنزيل الآن</string>
+    <string name="home_active_processing">اللمسات الأخيرة…</string>
+    <string name="home_active_open">عرض التنزيلات</string>
+    <string name="home_eta_left">بقي %1$s</string>
+    <string name="home_recent_title">آخر ما نزّلته</string>
+    <string name="home_recent_all">الكل</string>
+    <string name="home_recent_empty_title">لا شيء بعد</string>
+    <string name="home_recent_empty_body">أول تنزيل لك سيظهر هنا، جاهزاً للفتح والمشاركة.</string>
+    <string name="cd_open_task">فتح الملف</string>
+    <string name="home_privacy">روابطك وملفاتك تبقى على جهازك. لا حسابات ولا تتبّع.</string>
+    <string name="analyze_title">تحليل الرابط</string>
+    <string name="options_title">الخيارات المتقدمة</string>
 </resources>
