@@ -28,14 +28,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.HighQuality
-import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Public
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -52,12 +51,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -66,13 +63,11 @@ import com.saqr.nazzil.R
 import com.saqr.nazzil.data.DownloadTask
 import com.saqr.nazzil.data.TaskStatus
 import com.saqr.nazzil.ui.components.BrandLockup
-import com.saqr.nazzil.ui.components.EngineBadge
 import com.saqr.nazzil.ui.components.NazzilButton
 import com.saqr.nazzil.ui.components.NazzilCard
 import com.saqr.nazzil.ui.components.QualityBadge
 import com.saqr.nazzil.ui.components.RemoteThumbnail
 import com.saqr.nazzil.ui.components.SectionTitle
-import com.saqr.nazzil.ui.theme.DisplayHero
 import com.saqr.nazzil.ui.theme.LocalNazzilColors
 import com.saqr.nazzil.ui.util.formatBytes
 import com.saqr.nazzil.ui.util.formatEta
@@ -86,7 +81,6 @@ fun HomeScreen(
     onUrlChange: (String) -> Unit,
     onPaste: (String) -> Unit,
     error: String?,
-    engineVersion: String?,
     activeTask: DownloadTask?,
     recentCompleted: List<DownloadTask>,
     analyzing: Boolean,
@@ -101,20 +95,10 @@ fun HomeScreen(
             .fillMaxSize()
             .statusBarsPadding()
             .imePadding(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(22.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        item(key = "header") {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                BrandLockup()
-                EngineBadge(version = engineVersion)
-            }
-        }
-        item(key = "hero") { HeroBlock() }
+        item(key = "header") { BrandLockup() }
         item(key = "input") {
             LinkInputCard(
                 url = url,
@@ -125,12 +109,12 @@ fun HomeScreen(
                 onSubmit = onSubmit,
             )
         }
-        item(key = "features") { FeatureGrid() }
         if (activeTask != null) {
             item(key = "active") {
                 ActiveDownloadCard(task = activeTask, onOpenDownloads = onOpenDownloads)
             }
         }
+        item(key = "features") { FeatureGrid() }
         item(key = "recent") {
             RecentSection(
                 recent = recentCompleted,
@@ -139,153 +123,6 @@ fun HomeScreen(
             )
         }
         item(key = "privacy") { PrivacyNote() }
-    }
-}
-
-@Composable
-private fun HeroBlock() {
-    val primary = MaterialTheme.colorScheme.primary
-    val title = stringResource(R.string.home_hero_title)
-    val accentStart = title.indexOf('\n') + 1
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier
-                    .width(26.dp)
-                    .height(2.dp)
-                    .clip(CircleShape)
-                    .background(primary),
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = stringResource(R.string.home_kicker),
-                style = MaterialTheme.typography.labelLarge,
-                color = primary,
-                fontWeight = FontWeight.Bold,
-            )
-        }
-        Text(
-            text = buildAnnotatedString {
-                append(title)
-                if (accentStart in 1 until title.length) {
-                    addStyle(SpanStyle(color = primary), accentStart, title.length)
-                }
-            },
-            style = DisplayHero,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
-        Text(
-            text = stringResource(R.string.home_hero_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.fillMaxWidth(0.96f),
-        )
-    }
-}
-
-@Composable
-private fun LinkInputCard(
-    url: String,
-    onUrlChange: (String) -> Unit,
-    onPaste: (String) -> Unit,
-    error: String?,
-    analyzing: Boolean,
-    onSubmit: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val colors = LocalNazzilColors.current
-    val clipboard = LocalClipboardManager.current
-    NazzilCard(contentPadding = PaddingValues(16.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = stringResource(R.string.home_input_label),
-                style = MaterialTheme.typography.titleSmall,
-                color = scheme.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-            if (url.isNotEmpty()) {
-                TextButton(
-                    onClick = { onUrlChange("") },
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.home_clear),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = scheme.primary,
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        OutlinedTextField(
-            value = url,
-            onValueChange = onUrlChange,
-            modifier = Modifier.fillMaxWidth(),
-            placeholder = {
-                Text(
-                    text = stringResource(R.string.home_url_placeholder),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = scheme.onSurfaceVariant.copy(alpha = 0.75f),
-                )
-            },
-            textStyle = MaterialTheme.typography.bodyLarge.copy(color = scheme.onSurface),
-            minLines = 3,
-            maxLines = 5,
-            isError = error != null,
-            shape = RoundedCornerShape(18.dp),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-            trailingIcon = {
-                IconButton(
-                    onClick = { clipboard.getText()?.text?.let(onPaste) },
-                    enabled = !analyzing,
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.ContentPaste,
-                        contentDescription = stringResource(R.string.cd_paste),
-                        tint = scheme.primary,
-                    )
-                }
-            },
-            supportingText = {
-                Text(
-                    text = error ?: stringResource(R.string.home_input_helper),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (error != null) scheme.error else scheme.onSurfaceVariant,
-                )
-            },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = scheme.primary,
-                unfocusedBorderColor = colors.hairline,
-                errorBorderColor = scheme.error,
-                cursorColor = scheme.primary,
-                errorCursorColor = scheme.error,
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                errorContainerColor = Color.Transparent,
-            ),
-        )
-        Spacer(Modifier.height(10.dp))
-        NazzilButton(
-            text = stringResource(R.string.home_analyze),
-            onClick = onSubmit,
-            enabled = url.isNotBlank() && !analyzing,
-            loading = analyzing,
-            icon = Icons.Rounded.AutoAwesome,
-        )
-        if (analyzing) {
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = stringResource(R.string.home_analyzing),
-                style = MaterialTheme.typography.bodySmall,
-                color = scheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center,
-            )
-        }
     }
 }
 
@@ -330,6 +167,104 @@ private fun FeatureItem(icon: ImageVector, label: String, modifier: Modifier = M
                 color = scheme.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LinkInputCard(
+    url: String,
+    onUrlChange: (String) -> Unit,
+    onPaste: (String) -> Unit,
+    error: String?,
+    analyzing: Boolean,
+    onSubmit: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val colors = LocalNazzilColors.current
+    val clipboard = LocalClipboardManager.current
+    Column(modifier = Modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = url,
+            onValueChange = onUrlChange,
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = {
+                Text(
+                    text = stringResource(R.string.home_url_placeholder),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = scheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = scheme.onSurface),
+            minLines = 1,
+            maxLines = 2,
+            isError = error != null,
+            shape = RoundedCornerShape(18.dp),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+            trailingIcon = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (url.isNotEmpty()) {
+                        IconButton(onClick = { onUrlChange("") }, enabled = !analyzing) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = stringResource(R.string.home_clear),
+                                tint = scheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+                    IconButton(
+                        onClick = { clipboard.getText()?.text?.let(onPaste) },
+                        enabled = !analyzing,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.ContentPaste,
+                            contentDescription = stringResource(R.string.cd_paste),
+                            tint = scheme.primary,
+                        )
+                    }
+                }
+            },
+            supportingText = error?.let { message ->
+                {
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = scheme.error,
+                    )
+                }
+            },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = scheme.primary,
+                unfocusedBorderColor = colors.hairline,
+                errorBorderColor = scheme.error,
+                cursorColor = scheme.primary,
+                errorCursorColor = scheme.error,
+                focusedContainerColor = scheme.surface,
+                unfocusedContainerColor = scheme.surface,
+                errorContainerColor = scheme.surface,
+                disabledContainerColor = scheme.surface,
+            ),
+        )
+        Spacer(Modifier.height(if (error == null) 12.dp else 4.dp))
+        NazzilButton(
+            text = stringResource(R.string.home_analyze),
+            onClick = onSubmit,
+            enabled = url.isNotBlank() && !analyzing,
+            loading = analyzing,
+            icon = Icons.Rounded.AutoAwesome,
+        )
+        if (analyzing) {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = stringResource(R.string.home_analyzing),
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
             )
         }
     }
@@ -488,7 +423,7 @@ private fun EmptyRecentCard() {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
-                    .size(52.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .background(colors.accentSoft),
                 contentAlignment = Alignment.Center,
@@ -497,7 +432,7 @@ private fun EmptyRecentCard() {
                     imageVector = Icons.Rounded.DownloadDone,
                     contentDescription = null,
                     tint = colors.onAccentSoft,
-                    modifier = Modifier.size(26.dp),
+                    modifier = Modifier.size(24.dp),
                 )
             }
             Spacer(Modifier.width(14.dp))
@@ -584,28 +519,13 @@ private fun RecentCard(task: DownloadTask, onClick: () -> Unit) {
 
 @Composable
 private fun PrivacyNote() {
-    val scheme = MaterialTheme.colorScheme
-    Row(
+    Text(
+        text = stringResource(R.string.home_privacy),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+        textAlign = TextAlign.Center,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 6.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.Top,
-    ) {
-        Icon(
-            imageVector = Icons.Rounded.Lock,
-            contentDescription = null,
-            tint = scheme.onSurfaceVariant.copy(alpha = 0.8f),
-            modifier = Modifier
-                .padding(top = 2.dp)
-                .size(14.dp),
-        )
-        Spacer(Modifier.width(6.dp))
-        Text(
-            text = stringResource(R.string.home_privacy),
-            style = MaterialTheme.typography.bodySmall,
-            color = scheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-    }
+            .padding(horizontal = 4.dp),
+    )
 }

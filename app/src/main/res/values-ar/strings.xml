@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">نزّل</string>
-    <string name="tagline">من رابط… إلى ملفك.</string>
 
     <string name="notification_channel_downloads">التنزيلات</string>
     <string name="notification_channel_downloads_desc">تقدّم التنزيلات ونتائجها</string>
@@ -26,16 +25,11 @@
     <string name="init_retry">إعادة المحاولة</string>
     <string name="init_footer">يعمل محلياً على جهازك · بلا حسابات ولا تتبّع</string>
     <string name="init_footer_detail">أول تشغيل يستغرق وقتاً أطول قليلاً لأن المحرك يُفكّ مرة واحدة.</string>
-    <string name="home_kicker">تنزيل بلا ضجيج</string>
-    <string name="home_hero_title">من رابط…\nإلى ملفك.</string>
-    <string name="home_hero_subtitle">فيديو، صوت، قوائم تشغيل وترجمات — بمزايا yt-dlp كاملة، بواجهة عربية هادئة.</string>
-    <string name="home_input_label">رابط الفيديو أو قائمة التشغيل</string>
-    <string name="home_url_placeholder">الصق الرابط هنا…\nمثال: youtube.com/watch?v=…</string>
+    <string name="home_url_placeholder">الصق الرابط هنا…</string>
     <string name="home_clear">مسح</string>
     <string name="cd_paste">لصق من الحافظة</string>
     <string name="home_analyze">تحليل الرابط</string>
     <string name="home_analyzing">نقرأ الرابط ونجهّز خياراتك…</string>
-    <string name="home_input_helper">يعمل مع أكثر من 1000 موقع</string>
     <string name="home_error_invalid">أدخل رابطاً صحيحاً يبدأ بـ http أو https.</string>
     <string name="feature_sites">أكثر من 1000 موقع</string>
     <string name="feature_quality">جودات حتى 4K</string>
@@ -402,7 +396,7 @@
     <string name="settings_cookies_cleared">تمت إزالة ملف الكوكيز</string>
     <string name="settings_section_about">حول التطبيق</string>
     <string name="settings_about_version">الإصدار %1$s (%2$d)</string>
-    <string name="settings_about_tagline">واجهة أندرويد هادئة لمحرك yt-dlp، تعمل بالكامل على جهازك.</string>
+    <string name="settings_about_tagline">واجهة أندرويد مبسّطة لمحرك yt-dlp، تعمل بالكامل على جهازك.</string>
     <string name="settings_about_licenses">التراخيص وإشعارات المصادر المفتوحة</string>
     <string name="settings_license_app">تطبيق نزّل — GPL-3.0</string>
     <string name="settings_license_ytdlp">yt-dlp — Unlicense</string>

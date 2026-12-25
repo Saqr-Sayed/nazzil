@@ -176,7 +176,6 @@ private fun TabShell(
                         onUrlChange = viewModel::onUrlChange,
                         onPaste = viewModel::pasteFromClipboard,
                         error = homeError,
-                        engineVersion = version,
                         activeTask = activeTask,
                         recentCompleted = recentCompleted,
                         analyzing = analyzing,

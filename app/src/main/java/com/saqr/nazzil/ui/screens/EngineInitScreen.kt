@@ -76,13 +76,6 @@ fun EngineInitScreen(
             style = DisplayHero.copy(fontSize = 56.sp, lineHeight = 70.sp),
             color = MaterialTheme.colorScheme.onBackground,
         )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = stringResource(R.string.tagline),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
         Spacer(Modifier.height(44.dp))
         AnimatedContent(
             targetState = failedDetail != null,
