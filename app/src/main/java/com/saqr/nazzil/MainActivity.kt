@@ -1,20 +1,27 @@
 package com.saqr.nazzil
 
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.saqr.nazzil.di.AppContainer
+import com.saqr.nazzil.ui.NazzilRoot
+import com.saqr.nazzil.ui.theme.NazzilTheme
 
 class MainActivity : AppCompatActivity() {
+    private val container: AppContainer
+        get() = (application as NazzilApp).container
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { Greeting() }
+        enableEdgeToEdge()
+        setContent {
+            val settings by container.settings.settings.collectAsStateWithLifecycle()
+            NazzilTheme(theme = settings.theme) {
+                NazzilRoot(container)
+            }
+        }
     }
-}
-
-@Composable
-private fun Greeting() {
-    Text(text = stringResource(R.string.tagline))
 }

@@ -9,4 +9,21 @@
     <string name="notification_progress_title">Downloading</string>
     <string name="notification_done_title">Download complete</string>
     <string name="notification_failed_title">Download failed</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_downloads">Downloads</string>
+    <string name="tab_settings">Settings</string>
+    <string name="placeholder_coming_soon">This screen is being prepared.</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_nazzil_logo">Nazzil logo</string>
+    <string name="engine_badge">yt-dlp %1$s</string>
+    <string name="init_phase_core">Preparing the engine…</string>
+    <string name="init_phase_ffmpeg">Preparing FFmpeg…</string>
+    <string name="init_phase_aria2">Preparing aria2c…</string>
+    <string name="init_phase_finalizing">Final touches…</string>
+    <string name="init_failed_title">Could not prepare the engine</string>
+    <string name="init_failed_body">We could not unpack the yt-dlp components on your device.</string>
+    <string name="init_failed_hint">Make sure there is enough free storage, then try again.</string>
+    <string name="init_retry">Try again</string>
+    <string name="init_footer">Runs locally on your device · no accounts, no tracking</string>
+    <string name="init_footer_detail">The first launch takes a little longer while the engine is unpacked once.</string>
 </resources>

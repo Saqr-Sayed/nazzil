@@ -9,4 +9,21 @@
     <string name="notification_progress_title">جارٍ التنزيل</string>
     <string name="notification_done_title">اكتمل التنزيل</string>
     <string name="notification_failed_title">تعذّر التنزيل</string>
+    <string name="tab_home">الرئيسية</string>
+    <string name="tab_downloads">التنزيلات</string>
+    <string name="tab_settings">الإعدادات</string>
+    <string name="placeholder_coming_soon">هذه الشاشة قيد الإعداد.</string>
+    <string name="cd_back">رجوع</string>
+    <string name="cd_nazzil_logo">شعار نزّل</string>
+    <string name="engine_badge">yt-dlp %1$s</string>
+    <string name="init_phase_core">نُجهّز المحرك…</string>
+    <string name="init_phase_ffmpeg">نُجهّز FFmpeg…</string>
+    <string name="init_phase_aria2">نُجهّز aria2c…</string>
+    <string name="init_phase_finalizing">اللمسات الأخيرة…</string>
+    <string name="init_failed_title">تعذّر تجهيز المحرك</string>
+    <string name="init_failed_body">لم نتمكن من فكّ ضغط مكوّنات yt-dlp على جهازك.</string>
+    <string name="init_failed_hint">تأكد من وجود مساحة تخزين كافية، ثم أعد المحاولة.</string>
+    <string name="init_retry">إعادة المحاولة</string>
+    <string name="init_footer">يعمل محلياً على جهازك · بلا حسابات ولا تتبّع</string>
+    <string name="init_footer_detail">أول تشغيل يستغرق وقتاً أطول قليلاً لأن المحرك يُفكّ مرة واحدة.</string>
 </resources>
