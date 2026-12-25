@@ -62,6 +62,11 @@ object DownloadArgsBuilder {
         val audioMode = isAudioMode(o)
         args += "-f"
         args += selector(o, audioMode)
+        // Prefer H.264 at the same resolution: AV1/VP9 files often lack thumbnails in phone file managers.
+        if (!audioMode && o.customFormatExpr.isBlank() && o.selectedFormatId.isNullOrBlank()) {
+            args += "-S"
+            args += "res,fps,vcodec:h264"
+        }
 
         if (!audioMode && o.container != Container.AUTO) {
             args += "--merge-output-format"

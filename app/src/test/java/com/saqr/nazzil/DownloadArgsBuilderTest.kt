@@ -344,4 +344,22 @@ class DownloadArgsBuilderTest {
         assertEquals("M4A · Best", build(opts { copy(quality = QualityPreset.AUDIO_M4A, audioFormat = AudioFormat.M4A) }).displayQuality)
         assertEquals("Custom", build(opts { copy(quality = QualityPreset.CUSTOM, customFormatExpr = "best") }).displayQuality)
     }
+
+    @Test
+    fun automaticFormatSelectionPrefersH264() {
+        for (quality in listOf(QualityPreset.BEST, QualityPreset.P1080, QualityPreset.P720, QualityPreset.P480)) {
+            val args = build(opts { copy(quality = quality) }).args
+            val index = args.indexOf("-S")
+            assertTrue("$quality should pass -S", index >= 0)
+            assertEquals("res,fps,vcodec:h264", args[index + 1])
+        }
+    }
+
+    @Test
+    fun explicitAndAudioSelectionSkipH264Sort() {
+        assertFalse(build(opts { copy(quality = QualityPreset.CUSTOM, selectedFormatId = "22") }).args.contains("-S"))
+        assertFalse(build(opts { copy(customFormatExpr = "bestvideo[height<=720]+bestaudio") }).args.contains("-S"))
+        assertFalse(build(opts { copy(quality = QualityPreset.AUDIO_MP3) }).args.contains("-S"))
+        assertFalse(build(opts { copy(extractAudio = true) }).args.contains("-S"))
+    }
 }
