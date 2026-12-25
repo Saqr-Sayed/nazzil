@@ -53,4 +53,133 @@
     <string name="home_privacy">روابطك وملفاتك تبقى على جهازك. لا حسابات ولا تتبّع.</string>
     <string name="analyze_title">تحليل الرابط</string>
     <string name="options_title">الخيارات المتقدمة</string>
+
+    <!-- Analyze screen -->
+    <string name="analyze_loading_title">جارٍ فحص الرابط…</string>
+    <string name="analyze_loading_subtitle">نجلب العنوان والتنسيقات المتاحة.</string>
+    <string name="analyze_error_title">تعذّر تحليل الرابط</string>
+    <string name="analyze_error_retry">إعادة المحاولة</string>
+    <string name="analyze_error_show_details">عرض التفاصيل التقنية</string>
+    <string name="analyze_error_hide_details">إخفاء التفاصيل التقنية</string>
+    <string name="analyze_error_invalid">الرابط غير صالح. تحقّق منه وحاول مجدداً.</string>
+    <string name="analyze_error_unsupported">هذا الرابط غير مدعوم من المحرك. جرّب رابطاً آخر أو حدّث المحرك من الإعدادات.</string>
+    <string name="analyze_error_unavailable">المحتوى غير متاح حالياً — ربما حُذف أو أصبح خاصاً.</string>
+    <string name="analyze_error_private">هذا المحتوى خاص ولا يمكن الوصول إليه.</string>
+    <string name="analyze_error_login">هذا المحتوى يتطلب تسجيل دخول. أضف ملف cookies.txt من الإعدادات ثم أعد المحاولة.</string>
+    <string name="analyze_error_geo">هذا المحتوى محجوب جغرافياً في منطقتك.</string>
+    <string name="analyze_error_format">لم نعثر على تنسيق مناسب لهذا الرابط.</string>
+    <string name="analyze_error_storage_full">المساحة غير كافية. فرّغ بعض المساحة ثم أعد المحاولة.</string>
+    <string name="analyze_error_storage_permission">التطبيق لا يملك إذن الكتابة في مجلد التنزيلات.</string>
+    <string name="analyze_error_network">تعذّر الاتصال بالخادم. تحقّق من اتصالك أو الوسيط وحاول مجدداً.</string>
+    <string name="analyze_error_timeout">استغرق التحليل وقتاً طويلاً. حاول مرة أخرى.</string>
+    <string name="analyze_error_ffmpeg">تعثّر FFmpeg أثناء تجهيز الملف.</string>
+    <string name="analyze_error_process_failed">توقّف المحرك قبل إكمال التحليل. حاول مرة أخرى.</string>
+    <string name="analyze_error_engine">المحرّك غير جاهز. أعد المحاولة بعد لحظات.</string>
+    <string name="analyze_error_cancelled">تم إلغاء التحليل.</string>
+    <string name="analyze_error_generic">حدث خطأ غير متوقع أثناء تحليل الرابط.</string>
+    <string name="analyze_live">مباشر</string>
+    <string name="analyze_upcoming">قريباً</string>
+    <string name="analyze_views">%1$s مشاهدة</string>
+    <string name="analyze_date">نُشر في %1$s</string>
+
+    <!-- Playlist -->
+    <string name="analyze_playlist_badge">قائمة تشغيل • %1$d عنصر</string>
+    <string name="analyze_playlist_title">قائمة تشغيل</string>
+    <string name="analyze_playlist_count">%1$d عنصر</string>
+    <string name="analyze_playlist_first_100">أول %1$d عنصر</string>
+    <string name="analyze_playlist_total">من أصل %1$d في القائمة</string>
+    <string name="analyze_playlist_mode_all">كل القائمة</string>
+    <string name="analyze_playlist_mode_current">الحالية فقط</string>
+    <string name="analyze_playlist_mode_selected">عناصر محددة</string>
+    <string name="analyze_playlist_hint_all">سيتم تنزيل جميع عناصر القائمة.</string>
+    <string name="analyze_playlist_hint_current">سيتم تنزيل الفيديو الحالي فقط من هذا الرابط.</string>
+    <string name="analyze_playlist_hint_selected">اختر العناصر التي تريد تنزيلها.</string>
+    <string name="analyze_playlist_select_all">تحديد الكل</string>
+    <string name="analyze_playlist_clear_all">إلغاء التحديد</string>
+    <string name="analyze_playlist_selected_count">تم تحديد %1$d من %2$d</string>
+    <string name="analyze_playlist_empty">لم نعثر على عناصر قابلة للعرض في هذه القائمة.</string>
+    <string name="analyze_playlist_folder">مجلد لكل قائمة تشغيل</string>
+    <string name="analyze_playlist_folder_hint">ضع عناصر القائمة في مجلد يحمل اسم القائمة.</string>
+    <string name="analyze_playlist_quality_hint">تُطبَّق الجودة المختارة على جميع عناصر القائمة.</string>
+    <string name="analyze_playlist_entries_header">عناصر القائمة</string>
+    <string name="cd_select_entry">تحديد %1$s</string>
+
+    <!-- Quality and formats -->
+    <string name="analyze_quality_title">الجودة والصيغة</string>
+    <string name="analyze_quality_preset_best">الأفضل</string>
+    <string name="analyze_quality_preset_custom">مخصص</string>
+    <string name="analyze_quality_1080">1080p</string>
+    <string name="analyze_quality_720">720p</string>
+    <string name="analyze_quality_480">480p</string>
+    <string name="analyze_quality_mp3">MP3</string>
+    <string name="analyze_quality_m4a">M4A</string>
+    <string name="analyze_quality_label">التنسيق المختار</string>
+    <string name="analyze_quality_best_format">الأفضل (فيديو + صوت)</string>
+    <string name="analyze_quality_custom_id">مخصص (#%1$s)</string>
+    <string name="analyze_quality_custom_expr">تنسيق مخصص</string>
+    <string name="analyze_quality_recode">إعادة ترميز %1$s</string>
+    <string name="analyze_audio_quality_best">أفضل جودة</string>
+    <string name="analyze_audio_quality_value">جودة %1$d</string>
+    <string name="analyze_audio_extract_value">%1$s · %2$s</string>
+    <string name="analyze_audio_only_value">صوت فقط</string>
+
+    <!-- Advanced options summary -->
+    <string name="analyze_options_title">خيارات متقدمة</string>
+    <string name="analyze_options_customize">تخصيص</string>
+    <string name="analyze_options_default_summary">الإعدادات الافتراضية — بدون تغييرات إضافية.</string>
+    <string name="analyze_options_summary_audio">استخراج %1$s</string>
+    <string name="analyze_options_summary_subs">ترجمات</string>
+    <string name="analyze_options_summary_subs_embedded">ترجمات مدمجة</string>
+    <string name="analyze_options_summary_thumbnail">صورة مصغرة</string>
+    <string name="analyze_options_summary_metadata">بيانات وصفية</string>
+    <string name="analyze_options_summary_chapters">فصول</string>
+    <string name="analyze_options_summary_sponsor">SponsorBlock</string>
+    <string name="analyze_options_summary_archive">أرشيف</string>
+    <string name="analyze_options_summary_restrict">أسماء آمنة</string>
+    <string name="analyze_options_summary_sections">مقاطع محددة</string>
+    <string name="analyze_options_summary_maxsize">حد الحجم</string>
+    <string name="analyze_options_summary_rate">حد السرعة</string>
+    <string name="analyze_options_summary_proxy">وسيط</string>
+    <string name="analyze_options_summary_aria2">aria2c</string>
+    <string name="analyze_options_summary_cookies">كوكيز</string>
+    <string name="analyze_options_summary_extra">وسائط إضافية</string>
+    <string name="analyze_options_summary_playlist_folder">مجلد القائمة</string>
+    <string name="analyze_options_summary_playlist_reverse">عكس القائمة</string>
+    <string name="analyze_options_summary_recode">إعادة ترميز %1$s</string>
+    <string name="analyze_options_summary_overwrite">استبدال مسموح</string>
+
+    <!-- Save folder -->
+    <string name="analyze_output_folder_title">مجلد الحفظ</string>
+    <string name="analyze_output_folder_path">التنزيلات/%1$s</string>
+    <string name="analyze_output_folder_hint">داخل مجلد التنزيلات العام — يمكن تغييره من الإعدادات.</string>
+
+    <!-- Download CTA -->
+    <string name="analyze_download_now">تنزيل الآن</string>
+    <string name="analyze_download_hint_folder">إلى %1$s</string>
+    <string name="analyze_select_at_least_one">اختر عنصراً واحداً على الأقل.</string>
+    <string name="analyze_selected_count_hint">سيتم تنزيل %1$d عنصر محدد.</string>
+
+    <!-- Format sheet -->
+    <string name="format_sheet_title">اختر التنسيق</string>
+    <string name="format_sheet_subtitle">اختر ما يناسبك، وسنتولّى التنزيل والدمج.</string>
+    <string name="format_filter_all">الكل</string>
+    <string name="format_filter_video">فيديو</string>
+    <string name="format_filter_audio">صوت فقط</string>
+    <string name="format_auto_title">تلقائي</string>
+    <string name="format_auto_subtitle">حسب المخطط: %1$s</string>
+    <string name="format_badge_video_only">فيديو فقط</string>
+    <string name="format_badge_with_audio">مع صوت</string>
+    <string name="format_badge_audio_only">صوت فقط</string>
+    <string name="format_audio_title">صوت فقط</string>
+    <string name="format_fps">%1$d إطار/ث</string>
+    <string name="format_kbps">%1$d ك.ب/ث</string>
+    <string name="format_id">#%1$s</string>
+    <string name="format_empty_all">لا توجد تنسيقات متاحة لهذا الرابط.</string>
+    <string name="format_empty_video">لا توجد تنسيقات فيديو منفصلة.</string>
+    <string name="format_empty_audio">لا توجد تنسيقات صوتية منفصلة.</string>
+
+    <!-- Permissions and enqueue errors -->
+    <string name="analyze_storage_permission_required">يلزم إذن التخزين لحفظ التنزيلات في مجلد التنزيلات.</string>
+    <string name="analyze_error_output_dir">تعذّر إنشاء مجلد الحفظ. تحقّق من المساحة والأذونات.</string>
+    <string name="analyze_error_enqueue">تعذّر حفظ المهمة. حاول مرة أخرى.</string>
 </resources>

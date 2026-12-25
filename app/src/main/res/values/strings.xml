@@ -53,4 +53,133 @@
     <string name="home_privacy">Your links and files stay on your device. No accounts, no tracking.</string>
     <string name="analyze_title">Analyze link</string>
     <string name="options_title">Advanced options</string>
+
+    <!-- Analyze screen -->
+    <string name="analyze_loading_title">Reading the link…</string>
+    <string name="analyze_loading_subtitle">Fetching the title and available formats.</string>
+    <string name="analyze_error_title">Could not analyze the link</string>
+    <string name="analyze_error_retry">Try again</string>
+    <string name="analyze_error_show_details">Show technical details</string>
+    <string name="analyze_error_hide_details">Hide technical details</string>
+    <string name="analyze_error_invalid">The link is not valid. Check it and try again.</string>
+    <string name="analyze_error_unsupported">The engine does not support this link. Try another one or update the engine in Settings.</string>
+    <string name="analyze_error_unavailable">This content is not available right now — it may have been removed or made private.</string>
+    <string name="analyze_error_private">This content is private and cannot be accessed.</string>
+    <string name="analyze_error_login">This content needs a sign-in. Add a cookies.txt file in Settings, then try again.</string>
+    <string name="analyze_error_geo">This content is blocked in your region.</string>
+    <string name="analyze_error_format">No suitable format was found for this link.</string>
+    <string name="analyze_error_storage_full">Not enough storage. Free up some space and try again.</string>
+    <string name="analyze_error_storage_permission">The app cannot write to the Downloads folder.</string>
+    <string name="analyze_error_network">Could not reach the server. Check your connection or proxy and try again.</string>
+    <string name="analyze_error_timeout">Analyzing took too long. Please try again.</string>
+    <string name="analyze_error_ffmpeg">FFmpeg stumbled while preparing the file.</string>
+    <string name="analyze_error_process_failed">The engine stopped before finishing the analysis. Try again.</string>
+    <string name="analyze_error_engine">The engine is not ready yet. Try again in a moment.</string>
+    <string name="analyze_error_cancelled">The analysis was cancelled.</string>
+    <string name="analyze_error_generic">Something unexpected happened while analyzing the link.</string>
+    <string name="analyze_live">LIVE</string>
+    <string name="analyze_upcoming">Upcoming</string>
+    <string name="analyze_views">%1$s views</string>
+    <string name="analyze_date">Published %1$s</string>
+
+    <!-- Playlist -->
+    <string name="analyze_playlist_badge">Playlist • %1$d items</string>
+    <string name="analyze_playlist_title">Playlist</string>
+    <string name="analyze_playlist_count">%1$d items</string>
+    <string name="analyze_playlist_first_100">first %1$d analyzed</string>
+    <string name="analyze_playlist_total">of %1$d in the playlist</string>
+    <string name="analyze_playlist_mode_all">Whole playlist</string>
+    <string name="analyze_playlist_mode_current">Current only</string>
+    <string name="analyze_playlist_mode_selected">Selected items</string>
+    <string name="analyze_playlist_hint_all">Every item in the playlist will be downloaded.</string>
+    <string name="analyze_playlist_hint_current">Only the current video from this link will be downloaded.</string>
+    <string name="analyze_playlist_hint_selected">Pick the items you want to download.</string>
+    <string name="analyze_playlist_select_all">Select all</string>
+    <string name="analyze_playlist_clear_all">Clear selection</string>
+    <string name="analyze_playlist_selected_count">%1$d of %2$d selected</string>
+    <string name="analyze_playlist_empty">No entries to show in this playlist.</string>
+    <string name="analyze_playlist_folder">Folder per playlist</string>
+    <string name="analyze_playlist_folder_hint">Put the playlist items in a folder named after the playlist.</string>
+    <string name="analyze_playlist_quality_hint">The chosen quality is applied to every item in the playlist.</string>
+    <string name="analyze_playlist_entries_header">Playlist items</string>
+    <string name="cd_select_entry">Select %1$s</string>
+
+    <!-- Quality and formats -->
+    <string name="analyze_quality_title">Quality &amp; format</string>
+    <string name="analyze_quality_preset_best">Best</string>
+    <string name="analyze_quality_preset_custom">Custom</string>
+    <string name="analyze_quality_1080">1080p</string>
+    <string name="analyze_quality_720">720p</string>
+    <string name="analyze_quality_480">480p</string>
+    <string name="analyze_quality_mp3">MP3</string>
+    <string name="analyze_quality_m4a">M4A</string>
+    <string name="analyze_quality_label">Selected format</string>
+    <string name="analyze_quality_best_format">Best (video + audio)</string>
+    <string name="analyze_quality_custom_id">Custom (#%1$s)</string>
+    <string name="analyze_quality_custom_expr">Custom format</string>
+    <string name="analyze_quality_recode">re-encode %1$s</string>
+    <string name="analyze_audio_quality_best">best quality</string>
+    <string name="analyze_audio_quality_value">quality %1$d</string>
+    <string name="analyze_audio_extract_value">%1$s · %2$s</string>
+    <string name="analyze_audio_only_value">Audio only</string>
+
+    <!-- Advanced options summary -->
+    <string name="analyze_options_title">Advanced options</string>
+    <string name="analyze_options_customize">Customize</string>
+    <string name="analyze_options_default_summary">Defaults — no extra changes.</string>
+    <string name="analyze_options_summary_audio">Extract %1$s</string>
+    <string name="analyze_options_summary_subs">Subtitles</string>
+    <string name="analyze_options_summary_subs_embedded">Embedded subtitles</string>
+    <string name="analyze_options_summary_thumbnail">Thumbnail</string>
+    <string name="analyze_options_summary_metadata">Metadata</string>
+    <string name="analyze_options_summary_chapters">Chapters</string>
+    <string name="analyze_options_summary_sponsor">SponsorBlock</string>
+    <string name="analyze_options_summary_archive">Archive</string>
+    <string name="analyze_options_summary_restrict">Safe filenames</string>
+    <string name="analyze_options_summary_sections">Sections</string>
+    <string name="analyze_options_summary_maxsize">Size limit</string>
+    <string name="analyze_options_summary_rate">Speed limit</string>
+    <string name="analyze_options_summary_proxy">Proxy</string>
+    <string name="analyze_options_summary_aria2">aria2c</string>
+    <string name="analyze_options_summary_cookies">Cookies</string>
+    <string name="analyze_options_summary_extra">Extra args</string>
+    <string name="analyze_options_summary_playlist_folder">Playlist folder</string>
+    <string name="analyze_options_summary_playlist_reverse">Reversed playlist</string>
+    <string name="analyze_options_summary_recode">Re-encode %1$s</string>
+    <string name="analyze_options_summary_overwrite">Overwrite allowed</string>
+
+    <!-- Save folder -->
+    <string name="analyze_output_folder_title">Save folder</string>
+    <string name="analyze_output_folder_path">Download/%1$s</string>
+    <string name="analyze_output_folder_hint">Inside the public Downloads folder — change it in Settings.</string>
+
+    <!-- Download CTA -->
+    <string name="analyze_download_now">Download now</string>
+    <string name="analyze_download_hint_folder">To %1$s</string>
+    <string name="analyze_select_at_least_one">Select at least one item.</string>
+    <string name="analyze_selected_count_hint">%1$d selected items will be downloaded.</string>
+
+    <!-- Format sheet -->
+    <string name="format_sheet_title">Choose a format</string>
+    <string name="format_sheet_subtitle">Pick what suits you; we handle the download and merging.</string>
+    <string name="format_filter_all">All</string>
+    <string name="format_filter_video">Video</string>
+    <string name="format_filter_audio">Audio only</string>
+    <string name="format_auto_title">Auto</string>
+    <string name="format_auto_subtitle">Follows preset: %1$s</string>
+    <string name="format_badge_video_only">Video only</string>
+    <string name="format_badge_with_audio">With audio</string>
+    <string name="format_badge_audio_only">Audio only</string>
+    <string name="format_audio_title">Audio only</string>
+    <string name="format_fps">%1$d fps</string>
+    <string name="format_kbps">%1$d kbps</string>
+    <string name="format_id">#%1$s</string>
+    <string name="format_empty_all">No formats are available for this link.</string>
+    <string name="format_empty_video">No separate video formats are available.</string>
+    <string name="format_empty_audio">No separate audio formats are available.</string>
+
+    <!-- Permissions and enqueue errors -->
+    <string name="analyze_storage_permission_required">Storage permission is required to save downloads to the Downloads folder.</string>
+    <string name="analyze_error_output_dir">Could not create the save folder. Check free space and permissions.</string>
+    <string name="analyze_error_enqueue">Could not save the task. Please try again.</string>
 </resources>

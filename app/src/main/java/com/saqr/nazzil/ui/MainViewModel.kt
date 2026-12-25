@@ -8,14 +8,40 @@ import com.saqr.nazzil.R
 import com.saqr.nazzil.data.DownloadTask
 import com.saqr.nazzil.data.TaskStatus
 import com.saqr.nazzil.di.AppContainer
+import com.saqr.nazzil.downloads.DownloadService
+import com.saqr.nazzil.engine.AnalysisException
+import com.saqr.nazzil.engine.AudioFormat
+import com.saqr.nazzil.engine.DownloadArgsBuilder
+import com.saqr.nazzil.engine.DownloadOptions
+import com.saqr.nazzil.engine.ErrorClassifier
+import com.saqr.nazzil.engine.ErrorCode
+import com.saqr.nazzil.engine.FormatCatalog
+import com.saqr.nazzil.engine.FormatRow
+import com.saqr.nazzil.engine.MediaInfo
+import com.saqr.nazzil.engine.PlaylistMode
+import com.saqr.nazzil.engine.PlaylistRules
+import com.saqr.nazzil.engine.QualityPreset
 import com.saqr.nazzil.engine.UrlInput
+import java.io.File
+import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 /** Top-level tabs shown in the bottom bar. */
 enum class Tab { HOME, DOWNLOADS, SETTINGS }
@@ -29,9 +55,32 @@ sealed interface Screen {
 
 data class NavState(val tab: Tab = Tab.HOME, val screen: Screen = Screen.None)
 
+sealed interface AnalysisState {
+    data object Idle : AnalysisState
+    data object Loading : AnalysisState
+
+    data class Success(
+        val info: MediaInfo,
+        val isPlaylist: Boolean,
+        val rows: List<FormatRow>,
+        val currentUrl: String,
+        /** Playlist title when the analyzed response is a playlist (differs from [info] for watch+list). */
+        val playlistTitle: String? = null,
+        /** True when the URL carries both a video and a list, so "current video only" is available. */
+        val watchAndList: Boolean = false,
+    ) : AnalysisState
+
+    data class Failed(val code: ErrorCode, val detail: String) : AnalysisState
+}
+
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val nazzilApp = app as NazzilApp
     val container: AppContainer = nazzilApp.container
+
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
 
     private val _nav = MutableStateFlow(NavState())
     val nav: StateFlow<NavState> = _nav.asStateFlow()
@@ -42,6 +91,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** String resource id of the inline URL error, or null. */
     private val _homeError = MutableStateFlow<Int?>(null)
     val homeError: StateFlow<Int?> = _homeError.asStateFlow()
+
+    private val _analysis = MutableStateFlow<AnalysisState>(AnalysisState.Idle)
+    val analysis: StateFlow<AnalysisState> = _analysis.asStateFlow()
+
+    private val _draft = MutableStateFlow(DownloadOptions())
+    val draft: StateFlow<DownloadOptions> = _draft.asStateFlow()
+
+    val canDownload: StateFlow<Boolean> = combine(_analysis, _draft) { state, options ->
+        state is AnalysisState.Success &&
+            (options.playlistMode != PlaylistMode.SELECTED || options.playlistItems.isNotEmpty())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** One-shot string resource ids shown as snackbars on the analysis screen. */
+    private val _messages = MutableSharedFlow<Int>(extraBufferCapacity = 4)
+    val messages: SharedFlow<Int> = _messages.asSharedFlow()
+
+    private var analysisJob: Job? = null
+    private var enqueueJob: Job? = null
 
     val tasks: StateFlow<List<DownloadTask>> = container.taskStore.tasks
 
@@ -78,12 +145,295 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _homeUrl.value = parsed.url
         _homeError.value = null
         _nav.update { it.copy(screen = Screen.Analyze) }
-        startAnalysis(parsed)
+        analyze()
     }
 
-    /** Replaced in the analysis task; kept here so submitHomeUrl stays stable. */
-    private fun startAnalysis(parsed: UrlInput.Parsed) {
-        // Analysis is wired in Task 10.
+    /** Analyze the current home URL; a new call cancels any analysis still in flight. */
+    fun analyze() {
+        val parsed = UrlInput.parse(_homeUrl.value).getOrElse {
+            _homeError.value = R.string.home_error_invalid
+            _nav.update { it.copy(screen = Screen.None) }
+            return
+        }
+        _homeUrl.value = parsed.url
+        _homeError.value = null
+        analysisJob?.cancel()
+        _analysis.value = AnalysisState.Loading
+        _draft.value = DownloadOptions()
+        analysisJob = viewModelScope.launch {
+            val outcome = runAnalysis(parsed)
+            if (!isActive) return@launch
+            outcome.fold(
+                onSuccess = { success ->
+                    _draft.value = DownloadOptions(
+                        quality = QualityPreset.BEST,
+                        playlistMode = PlaylistRules.defaultMode(success.isPlaylist, success.watchAndList),
+                        isPlaylistUrl = success.isPlaylist,
+                        outputDir = container.settings.resolveOutputDir().absolutePath,
+                    )
+                    _analysis.value = success
+                },
+                onFailure = { error ->
+                    val code = (error as? AnalysisException)?.code
+                        ?: ErrorClassifier.classify(error.message.orEmpty())
+                    val detail = error.message?.takeIf { it.isNotBlank() }
+                        ?: error.javaClass.simpleName
+                    _analysis.value = AnalysisState.Failed(code, detail)
+                },
+            )
+        }
+    }
+
+    fun retryAnalyze() = analyze()
+
+    /**
+     * A watch+list link is analyzed twice: once flat for the playlist entries, once with
+     * --no-playlist so the "current video only" mode has real metadata and formats.
+     */
+    private suspend fun runAnalysis(parsed: UrlInput.Parsed): Result<AnalysisState.Success> {
+        val first = container.engine.analyze(parsed.url).getOrElse { return Result.failure(it) }
+        val isPlaylistResponse = PlaylistRules.isPlaylistResponse(first)
+
+        if (parsed.hasVideoParam && parsed.hasListParam && isPlaylistResponse) {
+            val video = container.engine.analyze(parsed.url, noPlaylist = true).getOrNull()
+            if (video != null) {
+                val entries = first.entries.take(ANALYZE_ENTRY_LIMIT)
+                val merged = video.copy(
+                    entries = entries,
+                    playlist_count = first.playlist_count ?: first.entries.size.takeIf { it > 0 },
+                )
+                return Result.success(
+                    AnalysisState.Success(
+                        info = merged,
+                        isPlaylist = true,
+                        rows = FormatCatalog.buildRows(merged.formats),
+                        currentUrl = parsed.url,
+                        playlistTitle = first.title?.takeIf { it.isNotBlank() },
+                        watchAndList = true,
+                    ),
+                )
+            }
+            // The playlist view still lets the user download the whole list.
+            return Result.success(
+                AnalysisState.Success(
+                    info = first.copy(entries = first.entries.take(ANALYZE_ENTRY_LIMIT)),
+                    isPlaylist = true,
+                    rows = emptyList(),
+                    currentUrl = parsed.url,
+                    playlistTitle = first.title,
+                    watchAndList = false,
+                ),
+            )
+        }
+
+        if (isPlaylistResponse) {
+            val info = first.copy(entries = first.entries.take(ANALYZE_ENTRY_LIMIT))
+            return Result.success(
+                AnalysisState.Success(
+                    info = info,
+                    isPlaylist = true,
+                    rows = emptyList(),
+                    currentUrl = parsed.url,
+                    playlistTitle = first.title,
+                    watchAndList = false,
+                ),
+            )
+        }
+
+        return Result.success(
+            AnalysisState.Success(
+                info = first,
+                isPlaylist = false,
+                rows = FormatCatalog.buildRows(first.formats),
+                currentUrl = parsed.url,
+            ),
+        )
+    }
+
+    // ---- Draft editing (analyze + options screens) ----
+
+    fun updateDraft(transform: (DownloadOptions) -> DownloadOptions) {
+        _draft.update(transform)
+    }
+
+    fun selectPreset(preset: QualityPreset) {
+        _draft.update { o ->
+            when (preset) {
+                QualityPreset.AUDIO_MP3 -> o.copy(
+                    quality = preset,
+                    selectedFormatId = null,
+                    selectedFormatVideoOnly = false,
+                    customFormatExpr = "",
+                    extractAudio = true,
+                    audioFormat = AudioFormat.MP3,
+                )
+                QualityPreset.AUDIO_M4A -> o.copy(
+                    quality = preset,
+                    selectedFormatId = null,
+                    selectedFormatVideoOnly = false,
+                    customFormatExpr = "",
+                    extractAudio = true,
+                    audioFormat = AudioFormat.M4A,
+                )
+                QualityPreset.CUSTOM -> o.copy(quality = preset)
+                else -> o.copy(
+                    quality = preset,
+                    selectedFormatId = null,
+                    selectedFormatVideoOnly = false,
+                    customFormatExpr = "",
+                    extractAudio = false,
+                )
+            }
+        }
+    }
+
+    fun selectFormat(row: FormatRow) {
+        _draft.update { o ->
+            o.copy(
+                quality = QualityPreset.CUSTOM,
+                selectedFormatId = row.formatId,
+                selectedFormatVideoOnly = row.videoOnly,
+                customFormatExpr = "",
+                // An explicit video row wins over an earlier audio-extraction preset.
+                extractAudio = if (row.hasVideo) false else o.extractAudio,
+            )
+        }
+    }
+
+    /** Back to the automatic preset; keeps audio extraction if the user enabled it in Options. */
+    fun clearSelectedFormat() {
+        _draft.update {
+            it.copy(
+                quality = QualityPreset.BEST,
+                selectedFormatId = null,
+                selectedFormatVideoOnly = false,
+                customFormatExpr = "",
+            )
+        }
+    }
+
+    fun setCustomFormatExpression(value: String) {
+        _draft.update {
+            it.copy(
+                customFormatExpr = value.take(MAX_FORMAT_EXPR),
+                quality = QualityPreset.CUSTOM,
+                selectedFormatId = null,
+                selectedFormatVideoOnly = false,
+            )
+        }
+    }
+
+    fun setPlaylistMode(mode: PlaylistMode) {
+        val success = _analysis.value as? AnalysisState.Success ?: return
+        if (mode !in PlaylistRules.allowedModes(success.isPlaylist, success.watchAndList)) return
+        _draft.update { it.copy(playlistMode = mode) }
+    }
+
+    /** [position] is 1-based, matching the order of the analyzed playlist entries. */
+    fun togglePlaylistEntry(position: Int) {
+        val success = _analysis.value as? AnalysisState.Success ?: return
+        val count = success.info.entries.size
+        if (position !in 1..count) return
+        _draft.update { o ->
+            val next = if (position in o.playlistItems) o.playlistItems - position else o.playlistItems + position
+            o.copy(playlistItems = next.sorted())
+        }
+    }
+
+    fun selectAllEntries() {
+        val success = _analysis.value as? AnalysisState.Success ?: return
+        val all = (1..success.info.entries.size).toList()
+        _draft.update { o ->
+            o.copy(playlistItems = if (o.playlistItems.containsAll(all) && all.isNotEmpty()) emptyList() else all)
+        }
+    }
+
+    fun setPlaylistFolder(enabled: Boolean) {
+        _draft.update { it.copy(playlistFolder = enabled) }
+    }
+
+    fun openOptions() {
+        _nav.update { it.copy(screen = Screen.Options) }
+    }
+
+    fun applyOptions(updated: DownloadOptions) {
+        _draft.value = updated
+        _nav.update { it.copy(screen = Screen.Analyze) }
+    }
+
+    /** Restores defaults but keeps the current link's folder and playlist selection. */
+    fun resetOptions() {
+        _draft.update { cur ->
+            DownloadOptions().copy(
+                outputDir = cur.outputDir,
+                isPlaylistUrl = cur.isPlaylistUrl,
+                playlistMode = cur.playlistMode,
+                playlistItems = cur.playlistItems,
+            )
+        }
+    }
+
+    // ---- Enqueue ----
+
+    fun enqueueAndStart() {
+        val success = _analysis.value as? AnalysisState.Success ?: return
+        val base = _draft.value
+        if (base.playlistMode == PlaylistMode.SELECTED && base.playlistItems.isEmpty()) return
+        if (enqueueJob?.isActive == true) return
+        enqueueJob = viewModelScope.launch {
+            val outDir = container.settings.resolveOutputDir()
+            val created = withContext(Dispatchers.IO) { outDir.mkdirs() || outDir.isDirectory }
+            if (!created) {
+                _messages.tryEmit(R.string.analyze_error_output_dir)
+                return@launch
+            }
+            val options = base.copy(
+                outputDir = outDir.absolutePath,
+                cookiesFile = container.settings.cookiesFile()?.absolutePath,
+                isPlaylistUrl = success.isPlaylist,
+            )
+            val mode = options.playlistMode
+            val multi = mode == PlaylistMode.ALL || mode == PlaylistMode.SELECTED
+            val playlistTitle = success.playlistTitle?.takeIf { it.isNotBlank() }
+            val rawTitle = when {
+                mode == PlaylistMode.CURRENT -> success.info.title
+                multi -> playlistTitle ?: success.info.title
+                else -> success.info.title
+            }
+            val title = rawTitle?.takeIf { it.isNotBlank() } ?: success.currentUrl
+            val itemCount = when (mode) {
+                PlaylistMode.ALL -> (success.info.playlist_count ?: success.info.entries.size).takeIf { it > 0 }
+                PlaylistMode.SELECTED -> options.playlistItems.size
+                else -> 1
+            }
+            val now = System.currentTimeMillis()
+            val task = DownloadTask(
+                id = UUID.randomUUID().toString(),
+                url = success.currentUrl,
+                title = title,
+                thumbnail = success.info.thumbnail,
+                uploader = success.info.uploader ?: success.info.channel,
+                durationSeconds = success.info.duration?.toLong(),
+                qualityLabel = DownloadArgsBuilder.displayQuality(options),
+                status = TaskStatus.QUEUED,
+                // "Current only" downloads a single file, so it behaves like a single-video task.
+                isPlaylist = multi,
+                itemCount = itemCount,
+                optionsJson = json.encodeToString(options),
+                createdAt = now,
+                updatedAt = now,
+            )
+            try {
+                container.taskStore.create(task)
+            } catch (e: Exception) {
+                _messages.tryEmit(R.string.analyze_error_enqueue)
+                return@launch
+            }
+            DownloadService.start(getApplication())
+            _nav.value = NavState(tab = Tab.DOWNLOADS, screen = Screen.None)
+            _analysis.value = AnalysisState.Idle
+            _draft.value = DownloadOptions()
+        }
     }
 
     fun selectTab(tab: Tab) {
@@ -114,5 +464,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     companion object {
         const val MAX_URL_INPUT = 4096
+        const val MAX_FORMAT_EXPR = 512
+        const val ANALYZE_ENTRY_LIMIT = 100
     }
 }

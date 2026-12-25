@@ -35,6 +35,7 @@ import com.saqr.nazzil.engine.EngineState
 import com.saqr.nazzil.ui.components.NazzilBottomBar
 import com.saqr.nazzil.ui.components.NazzilTopBar
 import com.saqr.nazzil.ui.components.PaperBackground
+import com.saqr.nazzil.ui.screens.AnalyzeScreen
 import com.saqr.nazzil.ui.screens.EngineInitScreen
 import com.saqr.nazzil.ui.screens.HomeScreen
 import kotlinx.coroutines.launch
@@ -46,6 +47,10 @@ fun NazzilRoot(viewModel: MainViewModel) {
     val nav by viewModel.nav.collectAsStateWithLifecycle()
     val homeUrl by viewModel.homeUrl.collectAsStateWithLifecycle()
     val homeErrorRes by viewModel.homeError.collectAsStateWithLifecycle()
+    val analysis by viewModel.analysis.collectAsStateWithLifecycle()
+    val draft by viewModel.draft.collectAsStateWithLifecycle()
+    val canDownload by viewModel.canDownload.collectAsStateWithLifecycle()
+    val settings by container.settings.settings.collectAsStateWithLifecycle()
     val activeTask by viewModel.activeTask.collectAsStateWithLifecycle()
     val recentCompleted by viewModel.recentCompleted.collectAsStateWithLifecycle()
     val homeError = homeErrorRes?.let { stringResource(it) }
@@ -69,7 +74,24 @@ fun NazzilRoot(viewModel: MainViewModel) {
             } else {
                 val version = (engineState as? EngineState.Ready)?.version
                 when (nav.screen) {
-                    Screen.Analyze -> AnalyzePlaceholder(url = homeUrl, onBack = viewModel::closeScreen)
+                    Screen.Analyze -> AnalyzeScreen(
+                        state = analysis,
+                        draft = draft,
+                        canDownload = canDownload,
+                        outputFolder = settings.outputFolder,
+                        messages = viewModel.messages,
+                        onBack = viewModel::closeScreen,
+                        onRetry = viewModel::retryAnalyze,
+                        onSelectPreset = viewModel::selectPreset,
+                        onSelectFormat = viewModel::selectFormat,
+                        onClearSelectedFormat = viewModel::clearSelectedFormat,
+                        onSetPlaylistMode = viewModel::setPlaylistMode,
+                        onToggleEntry = viewModel::togglePlaylistEntry,
+                        onSelectAllEntries = viewModel::selectAllEntries,
+                        onSetPlaylistFolder = viewModel::setPlaylistFolder,
+                        onOpenOptions = viewModel::openOptions,
+                        onDownload = viewModel::enqueueAndStart,
+                    )
                     Screen.Options -> SimplePlaceholder(
                         title = stringResource(R.string.options_title),
                         onBack = viewModel::closeScreen,
@@ -80,6 +102,7 @@ fun NazzilRoot(viewModel: MainViewModel) {
                         version = version,
                         homeUrl = homeUrl,
                         homeError = homeError,
+                        analyzing = analysis is AnalysisState.Loading,
                         activeTask = activeTask,
                         recentCompleted = recentCompleted,
                     )
@@ -96,6 +119,7 @@ private fun TabShell(
     version: String?,
     homeUrl: String,
     homeError: String?,
+    analyzing: Boolean,
     activeTask: DownloadTask?,
     recentCompleted: List<DownloadTask>,
 ) {
@@ -120,7 +144,7 @@ private fun TabShell(
                         engineVersion = version,
                         activeTask = activeTask,
                         recentCompleted = recentCompleted,
-                        analyzing = false,
+                        analyzing = analyzing,
                         onSubmit = viewModel::submitHomeUrl,
                         onOpenDownloads = { viewModel.selectTab(Tab.DOWNLOADS) },
                         onOpenRecent = viewModel::openTask,
@@ -182,38 +206,3 @@ private fun SimplePlaceholder(title: String, onBack: () -> Unit) {
     }
 }
 
-@Composable
-private fun AnalyzePlaceholder(url: String, onBack: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .statusBarsPadding(),
-    ) {
-        Box(Modifier.padding(horizontal = 8.dp)) {
-            NazzilTopBar(title = stringResource(R.string.analyze_title), onBack = onBack)
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 24.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = stringResource(R.string.placeholder_coming_soon),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = url,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                )
-            }
-        }
-    }
-}
