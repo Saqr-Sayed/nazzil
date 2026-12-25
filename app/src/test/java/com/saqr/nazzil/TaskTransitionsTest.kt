@@ -48,6 +48,12 @@ class TaskTransitionsTest {
     }
 
     @Test
+    fun requeuedTaskIsNotFailedByPreviousAttempt() {
+        assertEquals(TaskStatus.QUEUED, TaskTransitions.afterResult(TaskStatus.QUEUED, success = false))
+        assertEquals(TaskStatus.COMPLETED, TaskTransitions.afterResult(TaskStatus.QUEUED, success = true))
+    }
+
+    @Test
     fun completedTaskIsNotOverwrittenByLateFailure() {
         assertEquals(TaskStatus.COMPLETED, TaskTransitions.afterResult(TaskStatus.COMPLETED, success = false))
         assertEquals(TaskStatus.COMPLETED, TaskTransitions.afterResult(TaskStatus.COMPLETED, success = true))

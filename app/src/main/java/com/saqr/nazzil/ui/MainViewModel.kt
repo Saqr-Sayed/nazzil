@@ -36,6 +36,7 @@ import com.saqr.nazzil.engine.UpdateOutcome
 import com.saqr.nazzil.engine.UrlInput
 import java.io.File
 import java.util.UUID
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -129,6 +130,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private var analysisJob: Job? = null
     private var enqueueJob: Job? = null
+
+    init {
+        // Process-death recovery: queued tasks left in SQLite must resume when the app is opened again.
+        if (container.taskStore.snapshot().any { it.status == TaskStatus.QUEUED }) {
+            runCatching { DownloadService.start(getApplication()) }
+        }
+    }
 
     val tasks: StateFlow<List<DownloadTask>> = container.taskStore.tasks
 
@@ -540,7 +548,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val task = container.taskStore.get(id) ?: return@launch
             if (!task.status.isActive) return@launch
-            container.taskStore.markPaused(id)
+            try {
+                container.taskStore.markPaused(id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                toast(getApplication(), R.string.downloads_save_failed)
+                return@launch
+            }
             DownloadService.stopProcess(getApplication(), id)
         }
     }
@@ -548,7 +563,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Re-queues a paused or failed task and makes sure the service is running. */
     fun resumeTask(id: String) {
         viewModelScope.launch {
-            container.taskStore.requeue(id) ?: return@launch
+            try {
+                container.taskStore.requeue(id) ?: return@launch
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                toast(getApplication(), R.string.downloads_save_failed)
+                return@launch
+            }
             DownloadService.start(getApplication())
         }
     }
@@ -560,11 +582,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val task = container.taskStore.get(id) ?: return@launch
             val wasActive = task.status.isActive
-            if (wasActive) container.taskStore.markPaused(id)
-            container.taskStore.delete(id)
+            try {
+                if (wasActive) container.taskStore.markPaused(id)
+                container.taskStore.delete(id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                toast(getApplication(), R.string.downloads_save_failed)
+                return@launch
+            }
             if (wasActive || task.status == TaskStatus.QUEUED) {
                 DownloadService.stopProcess(getApplication(), id)
             }
+            withContext(Dispatchers.IO) { runCatching { File(container.tempDir, id).deleteRecursively() } }
         }
     }
 
@@ -579,8 +609,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val file = File(task.outputPath!!)
             val deleted = withContext(Dispatchers.IO) { file.isFile && file.delete() }
             if (deleted) {
-                container.taskStore.clearOutput(task.id)
-                _messages.tryEmit(R.string.downloads_file_deleted)
+                try {
+                    container.taskStore.clearOutput(task.id)
+                    _messages.tryEmit(R.string.downloads_file_deleted)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Throwable) {
+                    _messages.tryEmit(R.string.downloads_save_failed)
+                }
             } else {
                 _messages.tryEmit(R.string.downloads_delete_failed)
             }

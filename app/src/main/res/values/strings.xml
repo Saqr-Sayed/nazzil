@@ -331,6 +331,7 @@
     <string name="downloads_paused_at">Paused at %1$s</string>
     <string name="downloads_deleted_note">File deleted from device</string>
     <string name="downloads_error_generic">The download didn\'t finish — check the log for details.</string>
+    <string name="downloads_save_failed">Couldn\'t save the change. Check free storage and try again.</string>
     <string name="downloads_file_deleted">File deleted</string>
     <string name="downloads_delete_failed">Couldn\'t delete the file</string>
     <string name="downloads_file_missing">File not found — it may have been moved or deleted</string>

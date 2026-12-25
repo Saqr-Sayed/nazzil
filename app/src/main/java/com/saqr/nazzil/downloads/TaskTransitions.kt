@@ -18,6 +18,8 @@ object TaskTransitions {
     fun afterResult(current: TaskStatus, success: Boolean): TaskStatus = when {
         current == TaskStatus.PAUSED || current == TaskStatus.COMPLETED -> current
         success -> TaskStatus.COMPLETED
+        // A failure from an older attempt must not overwrite a task that was already re-queued for a new attempt.
+        current == TaskStatus.QUEUED -> current
         else -> TaskStatus.FAILED
     }
 }

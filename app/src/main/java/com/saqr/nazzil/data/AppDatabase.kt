@@ -6,7 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import com.saqr.nazzil.engine.ErrorCode
 
-class AppDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {
+class AppDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION), TaskDao {
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
             """
@@ -44,7 +44,7 @@ class AppDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, D
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
 
-    fun readAll(): List<DownloadTask> {
+    override fun readAll(): List<DownloadTask> {
         val result = mutableListOf<DownloadTask>()
         readableDatabase.rawQuery("SELECT * FROM tasks", null).use { c ->
             while (c.moveToNext()) {
@@ -80,15 +80,15 @@ class AppDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, D
         return result
     }
 
-    fun insert(task: DownloadTask) {
+    override fun insert(task: DownloadTask) {
         writableDatabase.insertWithOnConflict(TABLE, null, task.toValues(), SQLiteDatabase.CONFLICT_REPLACE)
     }
 
-    fun updateFull(task: DownloadTask) {
+    override fun updateFull(task: DownloadTask) {
         writableDatabase.update(TABLE, task.toValues(), "id = ?", arrayOf(task.id))
     }
 
-    fun updateProgressRow(
+    override fun updateProgressRow(
         id: String, progress: Float, speed: Long?, eta: Long?, itemIndex: Int?, itemCount: Int?, updatedAt: Long,
     ) {
         val values = ContentValues().apply {
@@ -106,12 +106,12 @@ class AppDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, D
         )
     }
 
-    fun updateLog(id: String, log: String) {
+    override fun updateLog(id: String, log: String) {
         val values = ContentValues().apply { put("log", log) }
         writableDatabase.update(TABLE, values, "id = ?", arrayOf(id))
     }
 
-    fun delete(id: String) {
+    override fun delete(id: String) {
         writableDatabase.delete(TABLE, "id = ?", arrayOf(id))
     }
 

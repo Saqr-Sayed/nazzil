@@ -11,8 +11,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class TaskStore(context: Context, private val scope: CoroutineScope) {
-    private val db = AppDatabase(context.applicationContext)
+class TaskStore(private val db: TaskDao, scope: CoroutineScope) {
+    constructor(context: Context, scope: CoroutineScope) : this(AppDatabase(context.applicationContext), scope)
+
     private val lock = Any()
     private val _tasks = MutableStateFlow<List<DownloadTask>>(emptyList())
     val tasks: StateFlow<List<DownloadTask>> = _tasks.asStateFlow()
@@ -39,13 +40,15 @@ class TaskStore(context: Context, private val scope: CoroutineScope) {
         }
     }
 
+    /** Completes only after [op] succeeded; a failed write is rethrown to the caller instead of silently dropped. */
     private suspend fun submit(op: suspend () -> Unit) {
         val done = CompletableDeferred<Unit>()
         ops.send {
             try {
                 op()
-            } finally {
                 done.complete(Unit)
+            } catch (e: Throwable) {
+                done.completeExceptionally(e)
             }
         }
         done.await()
@@ -72,6 +75,41 @@ class TaskStore(context: Context, private val scope: CoroutineScope) {
         }
     }
 
+    /** Applies [transform] in memory and persists it, restoring the previous task if SQLite rejects the write. */
+    private suspend fun mutateAndPersist(
+        id: String,
+        transform: (DownloadTask) -> DownloadTask?,
+    ): DownloadTask? {
+        var before: DownloadTask? = null
+        val updated = synchronized(lock) {
+            val list = _tasks.value
+            val idx = list.indexOfFirst { it.id == id }
+            if (idx < 0) return null
+            val old = list[idx]
+            val changed = transform(old) ?: return null
+            before = old
+            val mutable = list.toMutableList()
+            mutable[idx] = changed
+            _tasks.value = TaskOrdering.sort(mutable)
+            changed
+        }
+        return try {
+            submit { db.updateFull(updated) }
+            updated
+        } catch (e: Throwable) {
+            synchronized(lock) {
+                val list = _tasks.value
+                val idx = list.indexOfFirst { it.id == id }
+                if (idx >= 0 && list[idx] == updated) {
+                    val mutable = list.toMutableList()
+                    mutable[idx] = before!!
+                    _tasks.value = TaskOrdering.sort(mutable)
+                }
+            }
+            throw e
+        }
+    }
+
     fun snapshot(): List<DownloadTask> = _tasks.value
 
     fun get(id: String): DownloadTask? = _tasks.value.firstOrNull { it.id == id }
@@ -81,73 +119,72 @@ class TaskStore(context: Context, private val scope: CoroutineScope) {
     fun activeCount(): Int = _tasks.value.count { it.status.isActive }
 
     /** Oldest queued task, so the queue drains in FIFO order. */
-    fun nextQueued(): DownloadTask? = _tasks.value.filter { it.status == TaskStatus.QUEUED }.minByOrNull { it.createdAt }
+    fun nextQueued(): DownloadTask? = TaskQueue.nextQueued(_tasks.value)
 
     suspend fun create(task: DownloadTask) {
+        val previous: List<DownloadTask>
         synchronized(lock) {
-            _tasks.value = TaskOrdering.sort(_tasks.value.filter { it.id != task.id } + task)
+            previous = _tasks.value
+            _tasks.value = TaskOrdering.sort(previous.filter { it.id != task.id } + task)
         }
-        submit { db.insert(task) }
+        try {
+            submit { db.insert(task) }
+        } catch (e: Throwable) {
+            synchronized(lock) {
+                if (_tasks.value.any { it.id == task.id && it == task }) _tasks.value = previous
+            }
+            throw e
+        }
     }
 
     suspend fun requeue(id: String): DownloadTask? {
         val now = System.currentTimeMillis()
-        val updated = mutate(id) { t ->
-            if (t.status != TaskStatus.PAUSED && t.status != TaskStatus.FAILED && t.status != TaskStatus.QUEUED) return@mutate null
+        return mutateAndPersist(id) { t ->
+            if (t.status != TaskStatus.PAUSED && t.status != TaskStatus.FAILED && t.status != TaskStatus.QUEUED) return@mutateAndPersist null
             t.copy(
                 status = TaskStatus.QUEUED, progress = 0f, speedBytesPerSec = null, etaSeconds = null,
                 itemIndex = null, errorCode = null, errorDetail = null, finishedAt = null,
                 outputPath = null, fileSizeBytes = null, log = "", updatedAt = now,
             )
-        } ?: return null
-        submit { db.updateFull(updated) }
-        return updated
+        }
     }
 
     suspend fun markDownloading(id: String): DownloadTask? {
         val now = System.currentTimeMillis()
-        val updated = mutate(id) { t ->
-            if (t.status != TaskStatus.QUEUED && t.status != TaskStatus.DOWNLOADING) return@mutate null
+        return mutateAndPersist(id) { t ->
+            if (t.status != TaskStatus.QUEUED && t.status != TaskStatus.DOWNLOADING) return@mutateAndPersist null
             t.copy(
                 status = TaskStatus.DOWNLOADING, progress = 0f, speedBytesPerSec = null, etaSeconds = null,
                 errorCode = null, errorDetail = null, finishedAt = null, updatedAt = now,
             )
-        } ?: return null
-        submit { db.updateFull(updated) }
-        return updated
+        }
     }
 
     /** Switches between DOWNLOADING and PROCESSING for an already-active task (e.g. playlist item boundaries). */
     suspend fun setActiveStatus(id: String, status: TaskStatus): DownloadTask? {
         if (status != TaskStatus.DOWNLOADING && status != TaskStatus.PROCESSING) return null
         val now = System.currentTimeMillis()
-        val updated = mutate(id) { t ->
-            if (!t.status.isActive || t.status == status) return@mutate null
+        return mutateAndPersist(id) { t ->
+            if (!t.status.isActive || t.status == status) return@mutateAndPersist null
             t.copy(status = status, updatedAt = now)
-        } ?: return null
-        submit { db.updateFull(updated) }
-        return updated
+        }
     }
 
     suspend fun markProcessing(id: String): DownloadTask? {
         val now = System.currentTimeMillis()
-        val updated = mutate(id) { t ->
-            if (t.status != TaskStatus.DOWNLOADING && t.status != TaskStatus.PROCESSING) return@mutate null
-            if (t.status == TaskStatus.PROCESSING) return@mutate null
+        return mutateAndPersist(id) { t ->
+            if (t.status != TaskStatus.DOWNLOADING && t.status != TaskStatus.PROCESSING) return@mutateAndPersist null
+            if (t.status == TaskStatus.PROCESSING) return@mutateAndPersist null
             t.copy(status = TaskStatus.PROCESSING, updatedAt = now)
-        } ?: return null
-        submit { db.updateFull(updated) }
-        return updated
+        }
     }
 
     suspend fun markPaused(id: String): DownloadTask? {
         val now = System.currentTimeMillis()
-        val updated = mutate(id) { t ->
-            if (t.status != TaskStatus.DOWNLOADING && t.status != TaskStatus.PROCESSING && t.status != TaskStatus.QUEUED) return@mutate null
+        return mutateAndPersist(id) { t ->
+            if (t.status != TaskStatus.DOWNLOADING && t.status != TaskStatus.PROCESSING && t.status != TaskStatus.QUEUED) return@mutateAndPersist null
             t.copy(status = TaskStatus.PAUSED, speedBytesPerSec = null, etaSeconds = null, updatedAt = now)
-        } ?: return null
-        submit { db.updateFull(updated) }
-        return updated
+        }
     }
 
     fun updateProgress(
@@ -194,7 +231,7 @@ class TaskStore(context: Context, private val scope: CoroutineScope) {
         id: String, outputPath: String?, outputDir: String?, fileSize: Long?, log: String,
     ): DownloadTask? {
         val now = System.currentTimeMillis()
-        val updated = mutate(id) { t ->
+        val updated = mutateAndPersist(id) { t ->
             t.copy(
                 status = TaskStatus.COMPLETED, progress = 100f, speedBytesPerSec = null, etaSeconds = null,
                 errorCode = null, errorDetail = null, outputPath = outputPath ?: t.outputPath,
@@ -203,15 +240,14 @@ class TaskStore(context: Context, private val scope: CoroutineScope) {
             )
         } ?: return null
         lastProgressDbWrite.remove(id)
-        submit { db.updateFull(updated) }
         return updated
     }
 
     suspend fun markFailed(id: String, code: ErrorCode, detail: String?, log: String): DownloadTask? {
         val now = System.currentTimeMillis()
-        val updated = mutate(id) { t ->
+        val updated = mutateAndPersist(id) { t ->
             // Never overwrite a pause request or a finished task with a failure.
-            if (t.status == TaskStatus.PAUSED || t.status == TaskStatus.COMPLETED) return@mutate null
+            if (t.status == TaskStatus.PAUSED || t.status == TaskStatus.COMPLETED) return@mutateAndPersist null
             t.copy(
                 status = TaskStatus.FAILED, errorCode = code, errorDetail = detail?.take(4000),
                 speedBytesPerSec = null, etaSeconds = null, finishedAt = now, updatedAt = now,
@@ -219,21 +255,30 @@ class TaskStore(context: Context, private val scope: CoroutineScope) {
             )
         } ?: return null
         lastProgressDbWrite.remove(id)
-        submit { db.updateFull(updated) }
         return updated
     }
 
     suspend fun delete(id: String) {
-        synchronized(lock) { _tasks.value = _tasks.value.filter { it.id != id } }
+        var removed: DownloadTask? = null
+        synchronized(lock) {
+            removed = _tasks.value.firstOrNull { it.id == id } ?: return
+            _tasks.value = _tasks.value.filter { it.id != id }
+        }
+        val task = removed ?: return
         lastProgressDbWrite.remove(id)
-        submit { db.delete(id) }
+        try {
+            submit { db.delete(id) }
+        } catch (e: Throwable) {
+            synchronized(lock) {
+                if (_tasks.value.none { it.id == id }) _tasks.value = TaskOrdering.sort(_tasks.value + task)
+            }
+            throw e
+        }
     }
 
     suspend fun clearOutput(id: String): DownloadTask? {
         val now = System.currentTimeMillis()
-        val updated = mutate(id) { t -> t.copy(outputPath = null, fileSizeBytes = null, updatedAt = now) } ?: return null
-        submit { db.updateFull(updated) }
-        return updated
+        return mutateAndPersist(id) { t -> t.copy(outputPath = null, fileSizeBytes = null, updatedAt = now) }
     }
 
     companion object {

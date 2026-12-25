@@ -11,6 +11,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.saqr.nazzil.NazzilApp
 import com.saqr.nazzil.data.TaskLog
+import com.saqr.nazzil.data.TaskQueue
 import com.saqr.nazzil.data.TaskStatus
 import com.saqr.nazzil.di.AppContainer
 import com.saqr.nazzil.engine.DownloadArgsBuilder
@@ -77,7 +78,7 @@ class DownloadService : Service() {
                     }
                     .distinctUntilChanged(),
                 settingsRepo.settings.map { it.maxConcurrent }.distinctUntilChanged(),
-            ) { _, _ -> Unit }.collect { schedule() }
+            ) { _, _ -> Unit }.collect { requestSchedule() }
         }
         scope.launch {
             while (isActive) {
@@ -95,8 +96,19 @@ class DownloadService : Service() {
         if (intent?.action == ACTION_STOP_PROCESS) {
             intent.getStringExtra(EXTRA_TASK_ID)?.let { stopTask(it) }
         }
-        scope.launch { schedule() }
+        requestSchedule()
         return START_NOT_STICKY
+    }
+
+    private fun requestSchedule() {
+        scope.launch {
+            try {
+                schedule()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+            }
+        }
     }
 
     private fun ensureForeground() {
@@ -116,17 +128,35 @@ class DownloadService : Service() {
             if (shuttingDown) return
             val max = settingsRepo.settings.value.maxConcurrent.coerceIn(1, 3)
             while (running.size < max) {
-                val candidate = taskStore.nextQueued() ?: break
-                val started = taskStore.markDownloading(candidate.id) ?: continue
-                val job = scope.launch(start = CoroutineStart.LAZY) { runTask(started) }
+                val tasks = taskStore.snapshot()
+                val runningIds = running.keys.toSet()
+                val runningUrls = tasks.filter { it.id in runningIds }.map { it.url }.toSet()
+                // A task that is still winding down after pause/remove must finish before it can start again,
+                // and two simultaneous downloads of the same URL would fight over the same output file.
+                val candidate = TaskQueue.nextQueued(tasks, excludedIds = runningIds, excludedUrls = runningUrls) ?: break
+                val started = try {
+                    taskStore.markDownloading(candidate.id)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Throwable) {
+                    break
+                } ?: continue
+                val job = scope.launch(start = CoroutineStart.LAZY) {
+                    try {
+                        runTask(started)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Throwable) {
+                    }
+                }
                 running[started.id] = job
                 job.invokeOnCompletion {
                     running.remove(started.id, job)
-                    if (!shuttingDown) scope.launch { schedule() }
+                    if (!shuttingDown) requestSchedule()
                 }
                 job.start()
             }
-            if (running.isEmpty() && taskStore.nextQueued() == null) {
+            if (running.isEmpty() && TaskQueue.nextQueued(taskStore.snapshot()) == null) {
                 withContext(Dispatchers.Main.immediate) {
                     ServiceCompat.stopForeground(this@DownloadService, ServiceCompat.STOP_FOREGROUND_REMOVE)
                     stopSelf()
@@ -172,7 +202,9 @@ class DownloadService : Service() {
             logs.remove(task.id); parserStates.remove(task.id); lastLogWrite.remove(task.id)
             return
         }
-        val built = DownloadArgsBuilder.build(options, container.archiveFile, container.tempDir)
+        // Per-task temp folder keeps partial/fragment files isolated between concurrent downloads and across pause/resume.
+        val taskTempDir = File(container.tempDir, task.id).apply { mkdirs() }
+        val built = DownloadArgsBuilder.build(options, container.archiveFile, taskTempDir.absolutePath)
         val request = YoutubeDLRequest(task.url).apply { addCommands(built.args) }
         val updates = Channel<OutputUpdate>(Channel.UNLIMITED)
 
@@ -270,6 +302,7 @@ class DownloadService : Service() {
             runCatching { MediaScannerConnection.scanFile(applicationContext, scan.toTypedArray(), null, null) }
         }
         DownloadNotifications.notifyFinished(applicationContext, task.id, task.title.ifBlank { task.url }, true)
+        runCatching { File(container.tempDir, task.id).deleteRecursively() }
     }
 
     private fun logTail(log: String): String =

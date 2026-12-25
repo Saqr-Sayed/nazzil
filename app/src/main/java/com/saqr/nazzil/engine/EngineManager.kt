@@ -230,30 +230,36 @@ class EngineManager(context: Context, private val unusedPrefs: SharedPreferences
             val oldVersion = ytdlpPrefs.getString("dlpVersion", null)
             val oldVersionName = ytdlpPrefs.getString("dlpVersionName", null)
             var backedUp = false
+            var updateStarted = false
             try {
                 if (hadBinary) {
                     backup.delete()
                     binary.copyTo(backup, overwrite = true)
                     backedUp = true
                 }
+                updateStarted = true
                 val status = YoutubeDL.getInstance().updateYoutubeDL(appContext, ch)
                 val newVersion = readVersionOrThrow()
                 if (status == YoutubeDL.UpdateStatus.ALREADY_UP_TO_DATE) UpdateOutcome.UpToDate(newVersion)
                 else UpdateOutcome.Updated(newVersion)
             } catch (e: CancellationException) {
-                rollback(backup, binary, backedUp, hadBinary, oldVersion, oldVersionName)
+                if (updateStarted) rollback(backup, binary, backedUp, hadBinary, oldVersion, oldVersionName)
                 throw e
             } catch (e: Throwable) {
                 val detail = describe(e)
-                val prefsChanged = ytdlpPrefs.getString("dlpVersion", null) != oldVersion ||
-                    ytdlpPrefs.getString("dlpVersionName", null) != oldVersionName
-                val restored = rollback(backup, binary, backedUp, hadBinary, oldVersion, oldVersionName)
-                if (!restored) {
-                    UpdateOutcome.Failed("$detail — rollback failed; reinstall the app if downloads stop working")
-                } else if (prefsChanged) {
-                    UpdateOutcome.RolledBack(detail)
-                } else {
+                if (!updateStarted) {
                     UpdateOutcome.Failed(detail)
+                } else {
+                    val prefsChanged = ytdlpPrefs.getString("dlpVersion", null) != oldVersion ||
+                        ytdlpPrefs.getString("dlpVersionName", null) != oldVersionName
+                    val restored = rollback(backup, binary, backedUp, hadBinary, oldVersion, oldVersionName)
+                    if (!restored) {
+                        UpdateOutcome.Failed("$detail — rollback failed; reinstall the app if downloads stop working")
+                    } else if (prefsChanged) {
+                        UpdateOutcome.RolledBack(detail)
+                    } else {
+                        UpdateOutcome.Failed(detail)
+                    }
                 }
             } finally {
                 backup.delete()
@@ -265,23 +271,20 @@ class EngineManager(context: Context, private val unusedPrefs: SharedPreferences
     private fun rollback(
         backup: File, binary: File, backedUp: Boolean, hadBinary: Boolean,
         oldVersion: String?, oldVersionName: String?,
-    ): Boolean = try {
-        val dir = binary.parentFile!!
-        if (dir.exists()) dir.deleteRecursively()
-        dir.mkdirs()
-        if (backedUp && backup.isFile) {
-            backup.copyTo(binary, overwrite = true)
-            binary.setExecutable(true, false)
-        } else if (!hadBinary) {
+    ): Boolean {
+        val binaryRestored = EngineRollback.restore(backup, binary, backedUp, hadBinary) { dir ->
             YoutubeDL.getInstance().init_ytdlp(appContext, dir)
         }
-        val editor = ytdlpPrefs.edit()
-        if (oldVersion == null) editor.remove("dlpVersion") else editor.putString("dlpVersion", oldVersion)
-        if (oldVersionName == null) editor.remove("dlpVersionName") else editor.putString("dlpVersionName", oldVersionName)
-        editor.commit()
-        true
-    } catch (e: Exception) {
-        false
+        if (!binaryRestored) return false
+        return try {
+            val editor = ytdlpPrefs.edit()
+            if (oldVersion == null) editor.remove("dlpVersion") else editor.putString("dlpVersion", oldVersion)
+            if (oldVersionName == null) editor.remove("dlpVersionName") else editor.putString("dlpVersionName", oldVersionName)
+            editor.commit()
+            true
+        } catch (e: Exception) {
+            false
+        }
     }
 
     companion object {
