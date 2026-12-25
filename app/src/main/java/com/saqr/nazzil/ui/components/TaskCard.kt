@@ -6,16 +6,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -25,6 +21,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -32,14 +29,20 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -80,6 +83,8 @@ private fun statusStyle(status: TaskStatus): StatusStyle {
     }
 }
 
+private enum class ActionTone { PRIMARY, TONAL, NEUTRAL }
+
 @Composable
 fun TaskCard(
     task: DownloadTask,
@@ -99,12 +104,17 @@ fun TaskCard(
     val hasFile = !task.outputPath.isNullOrBlank()
     val fraction = (task.progress / 100f).coerceIn(0f, 1f)
     val animatedFraction by animateFloatAsState(fraction, tween(320), label = "taskProgress")
+    var menuOpen by remember { mutableStateOf(false) }
+    val canRemove = task.status == TaskStatus.PAUSED || task.status == TaskStatus.FAILED || task.status == TaskStatus.COMPLETED
+    val canLog = task.status != TaskStatus.QUEUED
+    val canDeleteFile = task.status == TaskStatus.COMPLETED && hasFile && !task.isPlaylist
+    val hasMenu = canLog || canDeleteFile || canRemove
 
     NazzilCard(modifier = modifier) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 10.dp),
+                .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(modifier = Modifier.size(width = 108.dp, height = 74.dp)) {
@@ -174,7 +184,7 @@ fun TaskCard(
                 text = stringResource(R.string.downloads_queued_waiting),
                 style = MaterialTheme.typography.bodySmall,
                 color = scheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp),
+                modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp),
             )
         } else {
             AnimatedVisibility(visible = task.status != TaskStatus.COMPLETED) {
@@ -263,44 +273,72 @@ fun TaskCard(
                 text = stringResource(R.string.downloads_deleted_note),
                 style = MaterialTheme.typography.labelSmall,
                 color = scheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp),
+                modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp),
             )
         }
 
         HorizontalDivider(color = colors.hairline, thickness = 1.dp)
-        FlowRow(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 2.dp),
-            horizontalArrangement = Arrangement.Start,
-            verticalArrangement = Arrangement.Center,
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             when (task.status) {
-                TaskStatus.QUEUED -> ActionButton(R.string.downloads_action_cancel, Icons.Rounded.Close, onClick = onRemove)
+                TaskStatus.QUEUED -> {
+                    CardActionButton(R.string.downloads_action_cancel, Icons.Rounded.Close, onRemove, ActionTone.TONAL)
+                }
                 TaskStatus.DOWNLOADING, TaskStatus.PROCESSING -> {
-                    ActionButton(R.string.downloads_action_pause, Icons.Rounded.Pause, onClick = onPause)
-                    ActionButton(R.string.downloads_action_log, Icons.Rounded.Article, onClick = onLog)
+                    CardActionButton(R.string.downloads_action_pause, Icons.Rounded.Pause, onPause, ActionTone.TONAL)
                 }
                 TaskStatus.PAUSED -> {
-                    ActionButton(R.string.downloads_action_resume, Icons.Rounded.PlayArrow, onClick = onResume, tint = scheme.primary)
-                    ActionButton(R.string.downloads_action_remove, Icons.Rounded.DeleteOutline, onClick = onRemove)
-                    ActionButton(R.string.downloads_action_log, Icons.Rounded.Article, onClick = onLog)
+                    CardActionButton(R.string.downloads_action_resume, Icons.Rounded.PlayArrow, onResume, ActionTone.PRIMARY)
                 }
                 TaskStatus.FAILED -> {
-                    ActionButton(R.string.downloads_action_retry, Icons.Rounded.Refresh, onClick = onRetry, tint = scheme.primary)
-                    ActionButton(R.string.downloads_action_log, Icons.Rounded.Article, onClick = onLog)
-                    ActionButton(R.string.downloads_action_remove, Icons.Rounded.DeleteOutline, onClick = onRemove)
+                    CardActionButton(R.string.downloads_action_retry, Icons.Rounded.Refresh, onRetry, ActionTone.PRIMARY)
                 }
                 TaskStatus.COMPLETED -> {
                     if (hasFile) {
-                        ActionButton(R.string.downloads_action_open, Icons.Rounded.OpenInNew, onClick = onOpen, tint = scheme.primary)
-                        ActionButton(R.string.downloads_action_share, Icons.Rounded.Share, onClick = onShare)
-                        if (!task.isPlaylist) {
-                            ActionButton(R.string.downloads_action_delete_file, Icons.Rounded.DeleteOutline, onClick = onDeleteFile, tint = scheme.error)
+                        CardActionButton(R.string.downloads_action_open, Icons.Rounded.OpenInNew, onOpen, ActionTone.PRIMARY)
+                        CardActionButton(R.string.downloads_action_share, Icons.Rounded.Share, onShare, ActionTone.TONAL)
+                    }
+                }
+            }
+            if (hasMenu) {
+                Spacer(Modifier.weight(1f))
+                Box {
+                    IconButton(onClick = { menuOpen = true }) {
+                        Icon(
+                            imageVector = Icons.Rounded.MoreVert,
+                            contentDescription = stringResource(R.string.downloads_more_actions),
+                            tint = scheme.onSurfaceVariant,
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = menuOpen,
+                        onDismissRequest = { menuOpen = false },
+                        containerColor = scheme.surface,
+                    ) {
+                        if (canLog) {
+                            MenuAction(R.string.downloads_action_log, Icons.Rounded.Article, scheme.onSurface) {
+                                menuOpen = false
+                                onLog()
+                            }
+                        }
+                        if (canDeleteFile) {
+                            MenuAction(R.string.downloads_action_delete_file, Icons.Rounded.DeleteOutline, scheme.error) {
+                                menuOpen = false
+                                onDeleteFile()
+                            }
+                        }
+                        if (canRemove) {
+                            MenuAction(R.string.downloads_action_remove, Icons.Rounded.Close, scheme.error) {
+                                menuOpen = false
+                                onRemove()
+                            }
                         }
                     }
-                    ActionButton(R.string.downloads_action_log, Icons.Rounded.Article, onClick = onLog)
-                    ActionButton(R.string.downloads_action_remove, Icons.Rounded.Close, onClick = onRemove)
                 }
             }
         }
@@ -308,8 +346,65 @@ fun TaskCard(
 }
 
 @Composable
+private fun CardActionButton(
+    labelRes: Int,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    tone: ActionTone,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val container = when (tone) {
+        ActionTone.PRIMARY -> scheme.primary
+        ActionTone.TONAL -> scheme.surfaceVariant
+        ActionTone.NEUTRAL -> Color.Transparent
+    }
+    val content = when (tone) {
+        ActionTone.PRIMARY -> scheme.onPrimary
+        ActionTone.TONAL -> scheme.onSurface
+        ActionTone.NEUTRAL -> scheme.onSurfaceVariant
+    }
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        color = container,
+        contentColor = content,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(16.dp))
+            Text(
+                text = stringResource(labelRes),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+private fun MenuAction(labelRes: Int, icon: ImageVector, tint: Color, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = {
+            Text(
+                text = stringResource(labelRes),
+                style = MaterialTheme.typography.bodyMedium,
+                color = tint,
+            )
+        },
+        leadingIcon = {
+            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = tint)
+        },
+        onClick = onClick,
+    )
+}
+
+@Composable
 private fun StatusChip(style: StatusStyle) {
-    androidx.compose.material3.Surface(
+    Surface(
         shape = RoundedCornerShape(8.dp),
         color = style.container,
         contentColor = style.content,
@@ -327,28 +422,5 @@ private fun StatusChip(style: StatusStyle) {
                 maxLines = 1,
             )
         }
-    }
-}
-
-@Composable
-private fun ActionButton(
-    labelRes: Int,
-    icon: ImageVector,
-    onClick: () -> Unit,
-    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-) {
-    TextButton(
-        onClick = onClick,
-        modifier = Modifier.heightIn(min = 48.dp),
-        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-    ) {
-        Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = tint)
-        Spacer(Modifier.width(4.dp))
-        Text(
-            text = stringResource(labelRes),
-            style = MaterialTheme.typography.labelMedium,
-            color = tint,
-            maxLines = 1,
-        )
     }
 }
