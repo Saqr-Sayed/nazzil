@@ -1,13 +1,22 @@
 package com.saqr.nazzil.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -31,7 +40,6 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -40,6 +48,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -63,6 +75,58 @@ private data class StatusStyle(
     val container: Color,
     val content: Color,
 )
+
+/**
+ * Drawn on a Canvas so progress always fills left to right, even in RTL layouts.
+ * A null fraction shows a soft travelling beam (preparing / post-processing).
+ */
+@Composable
+private fun TaskProgressBar(fraction: Float?, color: Color, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Box(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(scheme.surfaceVariant),
+    ) {
+        if (fraction == null) {
+            val transition = rememberInfiniteTransition(label = "taskBar")
+            val phase by transition.animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart),
+                label = "taskBarPhase",
+            )
+            Canvas(Modifier.fillMaxSize()) {
+                val beam = size.width * 0.38f
+                val startX = -beam * 0.55f
+                val endX = size.width - beam * 0.45f
+                val x = startX + (endX - startX) * phase
+                val brush = Brush.horizontalGradient(
+                    colors = listOf(Color.Transparent, scheme.primary, scheme.tertiary, Color.Transparent),
+                    startX = x,
+                    endX = x + beam,
+                )
+                drawRoundRect(
+                    brush = brush,
+                    topLeft = Offset(x, 0f),
+                    size = Size(beam, size.height),
+                    cornerRadius = CornerRadius(size.height / 2f),
+                )
+            }
+        } else {
+            Canvas(Modifier.fillMaxSize()) {
+                val width = size.width * fraction.coerceIn(0f, 1f)
+                if (width > 0f) {
+                    drawRoundRect(
+                        color = color,
+                        size = Size(width, size.height),
+                        cornerRadius = CornerRadius(size.height / 2f),
+                    )
+                }
+            }
+        }
+    }
+}
 
 @Composable
 private fun statusStyle(status: TaskStatus): StatusStyle {
@@ -98,7 +162,12 @@ fun TaskCard(
     val style = statusStyle(task.status)
     val hasFile = !task.outputPath.isNullOrBlank()
     val fraction = (task.progress / 100f).coerceIn(0f, 1f)
-    val animatedFraction by animateFloatAsState(fraction, tween(320), label = "taskProgress")
+    val preparing = task.status == TaskStatus.DOWNLOADING && task.progress <= 0f
+    val animatedFraction by animateFloatAsState(
+        targetValue = fraction,
+        animationSpec = tween(450, easing = FastOutSlowInEasing),
+        label = "taskProgress",
+    )
     val canRemove = task.status == TaskStatus.PAUSED || task.status == TaskStatus.FAILED || task.status == TaskStatus.COMPLETED
     val canLog = task.status != TaskStatus.QUEUED
     val canDeleteFile = task.status == TaskStatus.COMPLETED && hasFile && !task.isPlaylist
@@ -120,7 +189,7 @@ fun TaskCard(
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     StatusChip(style)
-                    if (task.status == TaskStatus.DOWNLOADING || task.status == TaskStatus.PROCESSING) {
+                    if (task.status == TaskStatus.PROCESSING || (task.status == TaskStatus.DOWNLOADING && !preparing)) {
                         Spacer(Modifier.weight(1f))
                         Text(
                             text = ltrIsolated(formatPercent(task.progress)),
@@ -188,29 +257,17 @@ fun TaskCard(
                 ) {
                     when (task.status) {
                         TaskStatus.DOWNLOADING, TaskStatus.PROCESSING, TaskStatus.PAUSED -> {
-                            if (task.status == TaskStatus.PROCESSING) {
-                                LinearProgressIndicator(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(6.dp)
-                                        .clip(CircleShape),
-                                    color = scheme.primary,
-                                    trackColor = scheme.surfaceVariant,
-                                )
-                            } else {
-                                LinearProgressIndicator(
-                                    progress = { animatedFraction },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(6.dp)
-                                        .clip(CircleShape),
-                                    color = if (task.status == TaskStatus.PAUSED) scheme.onSurfaceVariant else scheme.primary,
-                                    trackColor = scheme.surfaceVariant,
-                                )
-                            }
+                            TaskProgressBar(
+                                fraction = if (task.status == TaskStatus.PROCESSING || preparing) null else animatedFraction,
+                                color = if (task.status == TaskStatus.PAUSED) scheme.onSurfaceVariant else scheme.primary,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp),
+                            )
                             Spacer(Modifier.height(7.dp))
                             val parts = buildList {
-                                if (task.status != TaskStatus.PAUSED) add(ltrIsolated(formatPercent(task.progress)))
+                                if (preparing) add(stringResource(R.string.downloads_preparing))
+                                if (task.status != TaskStatus.PAUSED && !preparing) add(ltrIsolated(formatPercent(task.progress)))
                                 val count = task.itemCount ?: 0
                                 if (count > 1) {
                                     val index = task.itemIndex
@@ -221,7 +278,7 @@ fun TaskCard(
                                     }
                                 }
                                 when (task.status) {
-                                    TaskStatus.DOWNLOADING -> {
+                                    TaskStatus.DOWNLOADING -> if (!preparing) {
                                         task.speedBytesPerSec?.takeIf { it > 0 }?.let { add(ltrIsolated(formatSpeed(it))) }
                                         task.etaSeconds?.let {
                                             add(stringResource(R.string.downloads_eta_left, ltrIsolated(formatEta(it))))

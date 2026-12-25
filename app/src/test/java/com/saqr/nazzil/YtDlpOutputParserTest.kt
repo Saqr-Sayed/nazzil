@@ -27,11 +27,58 @@ class YtDlpOutputParserTest {
     @Test
     fun parsesEtasAndFragmentSuffix() {
         val a = YtDlpOutputParser.parse("[download]  10.5% of ~ 1.00GiB at 5.00MiB/s ETA 03:00 (frag 10/100)")!!
-        assertEquals(10.5f, a.progress!!, 0.01f)
+        assertEquals(10.105f, a.progress!!, 0.01f)
         assertEquals(180L, a.etaSeconds)
         val b = YtDlpOutputParser.parse("[download]  50.0% of ~ 2.00MiB at 1.00MiB/s ETA 00:12 (frag 5/20)")!!
+        assertEquals(27.5f, b.progress!!, 0.01f)
         assertEquals(12L, b.etaSeconds)
         assertEquals((2.0 * mib).toLong(), b.sizeBytes)
+    }
+
+    @Test
+    fun fragmentProgressFollowsFragmentIndexAndNeverRegresses() {
+        val state = com.saqr.nazzil.engine.ParserState()
+        fun p(line: String) = YtDlpOutputParser.parse(line, state)!!.progress!!
+        val a = p("[download] 100.0% of ~ 712.00B at 184.79B/s ETA 00:00 (frag 0/8)")
+        assertEquals(12.5f, a, 0.01f)
+        val b = p("[download]   6.2% of ~ 11.12KiB at 184.79B/s ETA 00:00 (frag 1/8)")
+        assertEquals(13.275f, b, 0.01f)
+        val c = p("[download]  12.5% of ~ 14.81MiB at 405.60KiB/s ETA 00:01 (frag 2/8)")
+        assertEquals(26.5625f, c, 0.01f)
+        assertTrue(c > b && b > a)
+        // A revised estimate for the same fragment must not pull the bar backwards.
+        val d = p("[download]   5.0% of ~ 15.00MiB at 400.00KiB/s ETA 00:02 (frag 2/8)")
+        assertEquals(c, d, 0.01f)
+        val e = p("[download]  50.0% of ~ 15.00MiB at 400.00KiB/s ETA 00:02 (frag 9/8)")
+        assertEquals(100f, e, 0.01f)
+    }
+
+    @Test
+    fun splitFormatsShareProgressWithoutGoingBackwards() {
+        val state = com.saqr.nazzil.engine.ParserState()
+        fun p(line: String) = YtDlpOutputParser.parse(line, state)!!.progress!!
+        assertEquals(0f, p("[info] abc: Downloading 1 format(s): 616+251"), 0.01f)
+        YtDlpOutputParser.parse("[download] Destination: /tmp/Video.f616.mp4", state)
+        assertEquals(25f, p("[download]  50.0% of ~ 20.00MiB at 1.00MiB/s ETA 00:10"), 0.01f)
+        assertEquals(50f, p("[download] 100% of 24.84MiB in 00:34 at 728.39KiB/s"), 0.01f)
+        val second = YtDlpOutputParser.parse("[download] Destination: /tmp/Video.f251.m4a", state)!!
+        assertEquals(50f, second.progress!!, 0.01f)
+        assertEquals(75f, p("[download]  50.0% of ~ 700.00KiB at 300.00KiB/s ETA 00:01"), 0.01f)
+        assertEquals(100f, p("[download] 100.0% of 699.77KiB at 522.78KiB/s ETA 00:00"), 0.01f)
+    }
+
+    @Test
+    fun playlistItemsKeepSplitFormatWeights() {
+        val state = com.saqr.nazzil.engine.ParserState()
+        fun p(line: String) = YtDlpOutputParser.parse(line, state)!!.progress!!
+        p("[download] Downloading item 1 of 2")
+        p("[info] one: Downloading 1 format(s): 137+140")
+        assertEquals(12.5f, p("[download]  50.0% of ~ 1.00MiB at 1.00MiB/s ETA 00:01"), 0.01f)
+        assertEquals(25f, p("[download] 100% of 1.00MiB in 00:01 at 1.00MiB/s"), 0.01f)
+        val item2 = YtDlpOutputParser.parse("[download] Downloading item 2 of 2", state)!!
+        assertEquals(50f, item2.progress!!, 0.01f)
+        p("[info] two: Downloading 1 format(s): 18")
+        assertEquals(99f, p("[download] 100% of 1.00MiB in 00:01 at 1.00MiB/s"), 0.01f)
     }
 
     @Test

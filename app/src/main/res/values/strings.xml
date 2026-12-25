@@ -325,6 +325,7 @@
     <string name="downloads_playlist_count">Items: %1$d</string>
     <string name="downloads_eta_left">%1$s left</string>
     <string name="downloads_queued_waiting">Waiting for its turn in the queue…</string>
+    <string name="downloads_preparing">Preparing download…</string>
     <string name="downloads_processing_note">Merging or converting files…</string>
     <string name="downloads_paused_at">Paused at %1$s</string>
     <string name="downloads_deleted_note">File deleted from device</string>

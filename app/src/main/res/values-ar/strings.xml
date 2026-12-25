@@ -325,6 +325,7 @@
     <string name="downloads_playlist_count">عدد العناصر: %1$d</string>
     <string name="downloads_eta_left">متبقٍ %1$s</string>
     <string name="downloads_queued_waiting">بانتظار دوره في قائمة التنزيل…</string>
+    <string name="downloads_preparing">نجهّز التنزيل…</string>
     <string name="downloads_processing_note">جارٍ دمج الملفات أو تحويلها…</string>
     <string name="downloads_paused_at">متوقف عند %1$s</string>
     <string name="downloads_deleted_note">تم حذف الملف من الجهاز</string>
