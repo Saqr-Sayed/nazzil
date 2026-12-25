@@ -52,6 +52,11 @@ object DownloadArgsBuilder {
     fun build(o: DownloadOptions, archiveFile: String, tempDir: String): BuiltArgs {
         val args = mutableListOf<String>()
         args += "--ignore-config"
+        val infoJson = o.infoJsonFile?.trim()
+        if (!infoJson.isNullOrEmpty()) {
+            args += "--load-info-json"
+            args += infoJson
+        }
         args += "--newline"
 
         val audioMode = isAudioMode(o)

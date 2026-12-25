@@ -170,7 +170,7 @@ app/src/main/java/com/saqr/nazzil/
 ### تدفق العمل
 - **التهيئة**: `EngineManager.initialize()` يهيّئ Python ثم FFmpeg ثم aria2c ثم يقرأ إصدار yt-dlp عبر `--version` (Mutex يمنع التشغيل المزدوج). تُستدعى عند فتح التطبيق دون حجب الواجهة؛ أي تحليل أو تنزيل ينتظر إكمالها تلقائياً.
 - **التحليل**: `yt-dlp --ignore-config --flat-playlist --playlist-end 100 --skip-download -J` مع مهلة 90 ثانية؛ يُقتل في حال انتهاء المهلة، ويُقرأ JSON إلى `MediaInfo`. لروابط `watch?v=…&list=…` يُجرى تحليلان (القائمة + الفيديو الحالي) ثم يُدمجان.
-- **التنزيل**: `DownloadOptions` يُخزَّن JSON مع المهمة. `DownloadArgsBuilder` يبني الوسائط (بدون shell)، ثم `YoutubeDLRequest(task.url).addCommands(args)`. لا نعتمد على `getInfo` المحدود في المكتبة بل على `-J` وسجل التنزيل.
+- **التنزيل**: `DownloadOptions` يُخزَّن JSON مع المهمة. `DownloadArgsBuilder` يبني الوسائط (بدون shell)، ثم `YoutubeDLRequest(task.url).addCommands(args)`. لا نعتمد على `getInfo` المحدود في المكتبة بل على `-J` وسجل التنزيل. للفيديوهات المفردة (بلا خيارات ترجمة ولا بث مباشر) يُحفظ JSON التحليل في مجلد المهمة المؤقت ويُمرَّر عبر `--load-info-json` لتخطي إعادة الاستخراج؛ إن انتهت صلاحية الروابط يعيد yt-dlp الاستخراج تلقائياً، وإن فشلت المحاولة المخزّنة قبل بدء التنزيل يعيد التطبيق المحاولة مرة واحدة بالاستخراج العادي.
 - **التقدّم**: تُلتقط سطور stdout وتُحلَّل (`YtDlpOutputParser`) إلى نسبة/سرعة/وقت/عنصر، وتُكتب في الذاكرة فوراً وفي SQLite كل ~750ms. تُستخرج النسبة الكلية لقائمة التشغيل من `Downloading item X of Y`.
 - **التخزين**: SQLite (`nazzil.db`) للمهام، وSharedPreferences (`nazzil_settings`) للإعدادات، و`noBackupFilesDir/cookies.txt` للكوكيز. التنزيلات النهائية في `Download/<المجلد>` العام.
 - **الاستئناف بعد إعادة التشغيل**: المهام التي كانت قيد التنزيل/المعالجة تصبح «متوقف مؤقتاً»، والمنتظرة تبقى في الطابور.
@@ -195,11 +195,11 @@ app/src/main/java/com/saqr/nazzil/
 
 ## الاختبار والتحقق
 
-### اختبارات الوحدة — 137 اختباراً (JUnit 4 على JVM)
+### اختبارات الوحدة — 153 اختباراً (JUnit 4 على JVM)
 ```bash
 ./gradlew :app:testDebugUnitTest
 ```
-تغطي المنطق النقي: `UrlInput`، `ArgTokenizer`، `FormatCatalog`، `DownloadArgsBuilder` (28 حالة)، `YtDlpOutputParser`، `ErrorClassifier`، `PlaylistRules`، `PermissionRules`، `TaskOrdering`، `TaskFilter`، `TaskTransitions`، `TaskQueue`، `TaskStoreFailure` (فشل الكتابة في قاعدة البيانات والتراجع عنها)، `EngineRollback` (عدم حذف المحرك السليم عند فشل النسخ الاحتياطي)، `OutputFolder`، `FileActions`، `Formatters`، وتسلسل JSON.
+تغطي المنطق النقي: `UrlInput`، `ArgTokenizer`، `FormatCatalog`، `DownloadArgsBuilder` (28 حالة)، `YtDlpOutputParser`، `ErrorClassifier`، `PlaylistRules`، `PermissionRules`، `TaskOrdering`، `TaskFilter`، `TaskTransitions`، `TaskQueue`، `TaskStoreFailure` (فشل الكتابة في قاعدة البيانات والتراجع عنها)، `EngineRollback` (عدم حذف المحرك السليم عند فشل النسخ الاحتياطي)، `OutputFolder`، `OutputTemplate`، `InfoJsonReuse`، `FileActions`، `Formatters`، وتسلسل JSON.
 
 ### تحقق يدوي على المحاكي (Pixel 7، Android 15 / API 35، x86_64)
 - **التهيئة**: فكّ ضغط المحرك، ظهور `yt-dlp 2025.11.12` المضمّن.

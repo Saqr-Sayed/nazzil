@@ -42,6 +42,8 @@ sealed interface UpdateOutcome {
 
 data class EngineResult(val success: Boolean, val detail: String? = null, val cancelled: Boolean = false)
 
+data class AnalysisResult(val info: MediaInfo, val rawJson: String)
+
 class AnalysisException(val code: ErrorCode, detail: String?) : Exception(detail, null)
 
 class EngineManager(context: Context, private val unusedPrefs: SharedPreferences? = null) {
@@ -120,7 +122,7 @@ class EngineManager(context: Context, private val unusedPrefs: SharedPreferences
         url: String,
         noPlaylist: Boolean = false,
         cookiesPath: String? = null,
-    ): Result<MediaInfo> {
+    ): Result<AnalysisResult> {
         if (!ensureReady()) {
             val detail = (_state.value as? EngineState.Failed)?.detail ?: "engine not ready"
             return Result.failure(AnalysisException(ErrorCode.ENGINE_INIT, detail))
@@ -184,7 +186,7 @@ class EngineManager(context: Context, private val unusedPrefs: SharedPreferences
         }
         return try {
             val info = json.decodeFromString(MediaInfo.serializer(), text)
-            Result.success(info)
+            Result.success(AnalysisResult(info, text))
         } catch (e: Exception) {
             Result.failure(AnalysisException(ErrorCode.PROCESS_FAILED, "Could not parse yt-dlp output: ${e.message}"))
         }

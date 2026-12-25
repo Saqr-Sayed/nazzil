@@ -28,6 +28,7 @@ import com.saqr.nazzil.engine.ErrorClassifier
 import com.saqr.nazzil.engine.ErrorCode
 import com.saqr.nazzil.engine.FormatCatalog
 import com.saqr.nazzil.engine.FormatRow
+import com.saqr.nazzil.engine.InfoJsonReuse
 import com.saqr.nazzil.engine.MediaInfo
 import com.saqr.nazzil.engine.PlaylistMode
 import com.saqr.nazzil.engine.PlaylistRules
@@ -81,6 +82,8 @@ sealed interface AnalysisState {
         val playlistTitle: String? = null,
         /** True when the URL carries both a video and a list, so "current video only" is available. */
         val watchAndList: Boolean = false,
+        /** Raw analysis JSON of the single video, reused by downloads via --load-info-json. */
+        val singleVideoJson: String? = null,
     ) : AnalysisState
 
     data class Failed(val code: ErrorCode, val detail: String) : AnalysisState
@@ -238,11 +241,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     private suspend fun runAnalysis(parsed: UrlInput.Parsed): Result<AnalysisState.Success> {
         val cookiesPath = container.settings.cookiesFile()?.absolutePath
-        val first = container.engine.analyze(parsed.url, cookiesPath = cookiesPath).getOrElse { return Result.failure(it) }
+        val firstResult = container.engine.analyze(parsed.url, cookiesPath = cookiesPath).getOrElse { return Result.failure(it) }
+        val first = firstResult.info
         val isPlaylistResponse = PlaylistRules.isPlaylistResponse(first)
 
         if (parsed.hasVideoParam && parsed.hasListParam && isPlaylistResponse) {
-            val video = container.engine.analyze(parsed.url, noPlaylist = true, cookiesPath = cookiesPath).getOrNull()
+            val videoResult = container.engine.analyze(parsed.url, noPlaylist = true, cookiesPath = cookiesPath).getOrNull()
+            val video = videoResult?.info
             if (video != null) {
                 val entries = first.entries.take(ANALYZE_ENTRY_LIMIT)
                 val merged = video.copy(
@@ -257,6 +262,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         currentUrl = parsed.url,
                         playlistTitle = first.title?.takeIf { it.isNotBlank() },
                         watchAndList = true,
+                        singleVideoJson = videoResult.rawJson,
                     ),
                 )
             }
@@ -293,6 +299,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 isPlaylist = false,
                 rows = FormatCatalog.buildRows(first.formats),
                 currentUrl = parsed.url,
+                singleVideoJson = firstResult.rawJson,
             ),
         )
     }
@@ -442,6 +449,22 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             )
             val mode = options.playlistMode
             val multi = mode == PlaylistMode.ALL || mode == PlaylistMode.SELECTED
+            val taskId = UUID.randomUUID().toString()
+            val singleJson = success.singleVideoJson
+            val infoPath = if (!multi && singleJson != null && InfoJsonReuse.canReuse(success.info, options)) {
+                withContext(Dispatchers.IO) {
+                    runCatching {
+                        val dir = File(container.tempDir, taskId)
+                        dir.mkdirs()
+                        File(dir, InfoJsonReuse.INFO_FILE_NAME)
+                            .also { it.writeText(singleJson) }
+                            .absolutePath
+                    }.getOrNull()
+                }
+            } else {
+                null
+            }
+            val taskOptions = if (infoPath != null) options.copy(infoJsonFile = infoPath) else options
             val playlistTitle = success.playlistTitle?.takeIf { it.isNotBlank() }
             val rawTitle = when {
                 mode == PlaylistMode.CURRENT -> success.info.title
@@ -456,18 +479,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
             val now = System.currentTimeMillis()
             val task = DownloadTask(
-                id = UUID.randomUUID().toString(),
+                id = taskId,
                 url = success.currentUrl,
                 title = title,
                 thumbnail = success.info.thumbnail,
                 uploader = success.info.uploader ?: success.info.channel,
                 durationSeconds = success.info.duration?.toLong(),
-                qualityLabel = DownloadArgsBuilder.displayQuality(options),
+                qualityLabel = DownloadArgsBuilder.displayQuality(taskOptions),
                 status = TaskStatus.QUEUED,
                 // "Current only" downloads a single file, so it behaves like a single-video task.
                 isPlaylist = multi,
                 itemCount = itemCount,
-                optionsJson = json.encodeToString(options),
+                optionsJson = json.encodeToString(taskOptions),
                 createdAt = now,
                 updatedAt = now,
             )

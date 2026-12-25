@@ -276,6 +276,14 @@ class DownloadArgsBuilderTest {
     }
 
     @Test
+    fun infoJsonFileAddsLoadInfoJsonOption() {
+        val withInfo = build(opts { copy(infoJsonFile = " /tmp/info.json ") }).args
+        assertEquals("/tmp/info.json", withInfo.after("--load-info-json"))
+        assertFalse(build(opts { copy(infoJsonFile = "  ") }).args.contains("--load-info-json"))
+        assertFalse(build().args.contains("--load-info-json"))
+    }
+
+    @Test
     fun sanitizedTemplateIsUsedInArgs() {
         val args = build(opts { copy(outputTemplate = "/etc/../x/%(title)s") }).args
         assertEquals("etc/x/%(title)s", args.after("-o"))

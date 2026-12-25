@@ -19,6 +19,8 @@ import com.saqr.nazzil.engine.DownloadOptions
 import com.saqr.nazzil.engine.EngineManager
 import com.saqr.nazzil.engine.ErrorClassifier
 import com.saqr.nazzil.engine.ErrorCode
+import com.saqr.nazzil.engine.EngineResult
+import com.saqr.nazzil.engine.InfoJsonReuse
 import com.saqr.nazzil.engine.OutputUpdate
 import com.saqr.nazzil.engine.ParserState
 import com.saqr.nazzil.engine.YtDlpOutputParser
@@ -182,7 +184,7 @@ class DownloadService : Service() {
 
     private suspend fun runTask(task: com.saqr.nazzil.data.DownloadTask) {
         val log = StringBuilder()
-        val parserState = ParserState()
+        var parserState = ParserState()
         logs[task.id] = log
         parserStates[task.id] = parserState
         lastLogWrite[task.id] = 0L
@@ -204,39 +206,59 @@ class DownloadService : Service() {
         }
         // Per-task temp folder keeps partial/fragment files isolated between concurrent downloads and across pause/resume.
         val taskTempDir = File(container.tempDir, task.id).apply { mkdirs() }
-        val built = DownloadArgsBuilder.build(options, container.archiveFile, taskTempDir.absolutePath)
-        val request = YoutubeDLRequest(task.url).apply { addCommands(built.args) }
-        val updates = Channel<OutputUpdate>(Channel.UNLIMITED)
+        val savedInfoPath = options.infoJsonFile?.takeIf { isSafeTempInfoFile(it, task.id) }
+        var attemptOptions = if (savedInfoPath != null) options else options.copy(infoJsonFile = null)
+        var usedInfoJson = savedInfoPath != null
 
         try {
-            val result = coroutineScope {
-                val consumer = launch {
-                    for (u in updates) {
-                        try {
-                            applyUpdate(task.id, u)
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (_: Throwable) {
+            var result: EngineResult
+            while (true) {
+                val built = DownloadArgsBuilder.build(attemptOptions, container.archiveFile, taskTempDir.absolutePath)
+                val request = YoutubeDLRequest(task.url).apply { addCommands(built.args) }
+                val updates = Channel<OutputUpdate>(Channel.UNLIMITED)
+                var transferStarted = false
+                result = coroutineScope {
+                    val consumer = launch {
+                        for (u in updates) {
+                            try {
+                                applyUpdate(task.id, u)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Throwable) {
+                            }
                         }
                     }
-                }
-                val res = engine.runDownload(request, task.id) { line ->
-                    appendLog(line)
-                    val parsed = try {
-                        YtDlpOutputParser.parse(line, parserState)
-                    } catch (_: Exception) {
-                        null
+                    val res = engine.runDownload(request, task.id) { line ->
+                        appendLog(line)
+                        val parsed = try {
+                            YtDlpOutputParser.parse(line, parserState)
+                        } catch (_: Exception) {
+                            null
+                        }
+                        if (parsed != null) {
+                            if (parsed.finalPath != null || parsed.progress != null) transferStarted = true
+                            updates.trySend(parsed)
+                        }
+                        val now = System.currentTimeMillis()
+                        if (now - (lastLogWrite[task.id] ?: 0L) >= LOG_DB_INTERVAL_MS) {
+                            lastLogWrite[task.id] = now
+                            taskStore.setLog(task.id, log.toString())
+                        }
                     }
-                    if (parsed != null) updates.trySend(parsed)
-                    val now = System.currentTimeMillis()
-                    if (now - (lastLogWrite[task.id] ?: 0L) >= LOG_DB_INTERVAL_MS) {
-                        lastLogWrite[task.id] = now
-                        taskStore.setLog(task.id, log.toString())
-                    }
+                    updates.close()
+                    consumer.join()
+                    res
                 }
-                updates.close()
-                consumer.join()
-                res
+                if (InfoJsonReuse.shouldFallback(usedInfoJson, result.success, result.cancelled, transferStarted)) {
+                    runCatching { File(savedInfoPath ?: "").delete() }
+                    appendLog("[nazzil] Cached analysis data failed before download started; retrying with fresh extraction")
+                    usedInfoJson = false
+                    attemptOptions = options.copy(infoJsonFile = null)
+                    parserState = ParserState()
+                    parserStates[task.id] = parserState
+                    continue
+                }
+                break
             }
 
             val current = taskStore.get(task.id) ?: return
@@ -246,7 +268,7 @@ class DownloadService : Service() {
             }
             val next = TaskTransitions.afterResult(current.status, result.success)
             when (next) {
-                TaskStatus.COMPLETED -> finalizeCompleted(task, parserState, options, log.toString())
+                TaskStatus.COMPLETED -> finalizeCompleted(task, parserState, attemptOptions, log.toString())
                 TaskStatus.FAILED -> {
                     val errorSource = result.detail?.takeIf { it.isNotBlank() } ?: log.toString()
                     val detail = result.detail?.trim().orEmpty().ifBlank { logTail(log.toString()) }
@@ -307,6 +329,12 @@ class DownloadService : Service() {
 
     private fun logTail(log: String): String =
         log.trim().takeLast(1200).trim()
+
+    private fun isSafeTempInfoFile(path: String, taskId: String): Boolean {
+        val dir = runCatching { File(container.tempDir, taskId).canonicalFile }.getOrNull() ?: return false
+        val file = runCatching { File(path).canonicalFile }.getOrNull() ?: return false
+        return file.parentFile == dir && file.name == InfoJsonReuse.INFO_FILE_NAME && file.isFile
+    }
 
     override fun onTimeout(startId: Int, fgsType: Int) {
         // Android 15+ dataSync timeout: stopSelf triggers onDestroy, which cancels running jobs;

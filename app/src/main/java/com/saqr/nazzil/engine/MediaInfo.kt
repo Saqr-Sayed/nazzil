@@ -123,6 +123,8 @@ data class DownloadOptions(
     val useAria2: Boolean = false,
     val extraArgs: String = "",
     val cookiesFile: String? = null,
+    /** Temporary analysis JSON used with --load-info-json for single-video tasks. */
+    val infoJsonFile: String? = null,
     val outputDir: String = "",
     val isPlaylistUrl: Boolean = false,
 ) {
