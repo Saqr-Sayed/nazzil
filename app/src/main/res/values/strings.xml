@@ -317,7 +317,6 @@
     <string name="downloads_action_open">Open</string>
     <string name="downloads_action_share">Share</string>
     <string name="downloads_action_delete_file">Delete file</string>
-    <string name="downloads_more_actions">More actions</string>
     <string name="downloads_action_log">Log</string>
     <string name="downloads_item_of">Item %1$d of %2$d</string>
     <string name="downloads_playlist_count">Items: %1$d</string>
