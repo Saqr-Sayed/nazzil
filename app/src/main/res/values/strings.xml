@@ -370,7 +370,7 @@
     <string name="settings_template_label">Default filename template</string>
     <string name="settings_template_helper">Used for new links. Preview:</string>
     <string name="settings_section_engine">Download engine</string>
-    <string name="settings_engine_version_label">Current yt-dlp version</string>
+    <string name="settings_engine_version_label">yt-dlp version</string>
     <string name="settings_engine_channel_label">Update channel</string>
     <string name="settings_engine_channel_stable">Stable</string>
     <string name="settings_engine_channel_nightly">Nightly</string>

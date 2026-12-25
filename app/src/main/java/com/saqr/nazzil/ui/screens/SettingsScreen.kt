@@ -33,23 +33,32 @@ import androidx.compose.material.icons.rounded.Article
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.FileOpen
+import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SwapVert
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
@@ -87,7 +96,6 @@ import com.saqr.nazzil.data.OutputFolder
 import com.saqr.nazzil.engine.DownloadArgsBuilder
 import com.saqr.nazzil.ui.UpdateUiState
 import com.saqr.nazzil.ui.components.BrandLockup
-import com.saqr.nazzil.ui.components.ChipGroup
 import com.saqr.nazzil.ui.components.DropdownOption
 import com.saqr.nazzil.ui.components.EngineBadge
 import com.saqr.nazzil.ui.components.FieldLabel
@@ -162,9 +170,9 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_section_appearance_language),
                     icon = Icons.Rounded.Palette,
                 ) {
-                    SettingGroupLabel(
-                        icon = Icons.Rounded.Tune,
+                    FieldLabel(
                         text = stringResource(R.string.settings_theme_label),
+                        icon = Icons.Rounded.Tune,
                     )
                     ThemeSelector(selected = settings.theme, onSelect = onSetTheme)
                     HelperText(stringResource(R.string.settings_theme_helper))
@@ -172,9 +180,9 @@ fun SettingsScreen(
                         modifier = Modifier.padding(vertical = 4.dp),
                         color = LocalNazzilColors.current.hairline,
                     )
-                    SettingGroupLabel(
-                        icon = Icons.Rounded.Translate,
+                    FieldLabel(
                         text = stringResource(R.string.settings_language_label),
+                        icon = Icons.Rounded.Translate,
                     )
                     LanguageSelector(selected = settings.language, onSelect = onSetLanguage)
                     HelperText(stringResource(R.string.settings_language_helper))
@@ -200,6 +208,7 @@ fun SettingsScreen(
                                 onSetOutputFolder(presetFolders[index])
                             }
                         },
+                        labelIcon = Icons.Rounded.FolderOpen,
                     )
                     if (customFolderMode) {
                         OptionTextField(
@@ -220,19 +229,31 @@ fun SettingsScreen(
                         OutputFolder.sanitize(settings.outputFolder)
                     }
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(14.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text(
-                            text = stringResource(
-                                R.string.settings_folder_path,
-                                ltrIsolated("Download/$effectiveFolder"),
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.FolderOpen,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.settings_folder_path,
+                                    ltrIsolated("Download/$effectiveFolder"),
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                     }
                     HelperText(stringResource(R.string.settings_folder_helper))
                 }
@@ -243,14 +264,20 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_section_downloads),
                     icon = Icons.Rounded.Download,
                 ) {
-                    FieldLabel(stringResource(R.string.settings_concurrent_label))
-                    ChipGroup(
+                    FieldLabel(
+                        text = stringResource(R.string.settings_concurrent_label),
+                        icon = Icons.Rounded.Layers,
+                    )
+                    ChoiceTiles(
                         options = listOf(1 to "1", 2 to "2", 3 to "3"),
                         selected = settings.maxConcurrent,
                         onSelect = onSetMaxConcurrent,
                     )
                     HelperText(stringResource(R.string.settings_concurrent_helper))
-                    Spacer(Modifier.height(2.dp))
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 4.dp),
+                        color = LocalNazzilColors.current.hairline,
+                    )
                     OptionTextField(
                         value = templateText,
                         onValueChange = { value ->
@@ -260,6 +287,7 @@ fun SettingsScreen(
                         label = stringResource(R.string.settings_template_label),
                         helper = stringResource(R.string.settings_template_helper),
                         ltr = true,
+                        labelIcon = Icons.Rounded.TextFields,
                     )
                     TemplatePreview(text = DownloadArgsBuilder.sanitizeTemplate(templateText))
                 }
@@ -276,12 +304,22 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        FieldLabel(stringResource(R.string.settings_engine_version_label))
-                        Spacer(Modifier.weight(1f))
+                        FieldLabel(
+                            text = stringResource(R.string.settings_engine_version_label),
+                            modifier = Modifier.weight(1f),
+                            icon = Icons.Rounded.Memory,
+                        )
                         EngineBadge(version = engineVersion)
                     }
-                    FieldLabel(stringResource(R.string.settings_engine_channel_label))
-                    ChipGroup(
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 4.dp),
+                        color = LocalNazzilColors.current.hairline,
+                    )
+                    FieldLabel(
+                        text = stringResource(R.string.settings_engine_channel_label),
+                        icon = Icons.Rounded.SwapVert,
+                    )
+                    ChoiceTiles(
                         options = listOf(
                             "stable" to stringResource(R.string.settings_engine_channel_stable),
                             "nightly" to stringResource(R.string.settings_engine_channel_nightly),
@@ -352,7 +390,14 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(
+                                    start = 12.dp,
+                                    end = if (cookiesName != null) 4.dp else 12.dp,
+                                    top = if (cookiesName != null) 4.dp else 10.dp,
+                                    bottom = if (cookiesName != null) 4.dp else 10.dp,
+                                ),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
@@ -360,63 +405,80 @@ fun SettingsScreen(
                                 imageVector = Icons.Rounded.Lock,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = if (cookiesName != null) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                             )
                             Text(
                                 text = cookiesName ?: stringResource(R.string.settings_cookies_none),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                color = if (cookiesName != null) {
+                                    MaterialTheme.colorScheme.onSurface
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f),
                             )
+                            if (cookiesName != null) {
+                                IconButton(onClick = onClearCookies) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Delete,
+                                        contentDescription = stringResource(R.string.settings_cookies_clear),
+                                        tint = MaterialTheme.colorScheme.error,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            }
                         }
                     }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        OutlinedButton(
-                            onClick = { pickCookiesLauncher.launch(arrayOf("*/*")) },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp),
-                            shape = RoundedCornerShape(14.dp),
-                            contentPadding = PaddingValues(horizontal = 10.dp),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.settings_cookies_pick),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        TextButton(
-                            onClick = onClearCookies,
-                            enabled = cookiesName != null,
-                            modifier = Modifier.height(48.dp),
-                        ) {
-                            Text(text = stringResource(R.string.settings_cookies_clear))
-                        }
-                    }
-                    HelperText(stringResource(R.string.settings_cookies_helper))
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.Top,
+                    OutlinedButton(
+                        onClick = { pickCookiesLauncher.launch(arrayOf("*/*")) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp),
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.ErrorOutline,
+                            imageVector = Icons.Rounded.FileOpen,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier
-                                .padding(top = 1.dp)
-                                .size(16.dp),
+                            modifier = Modifier.size(18.dp),
                         )
+                        Spacer(Modifier.width(8.dp))
                         Text(
-                            text = stringResource(R.string.settings_cookies_warning),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.error,
+                            text = stringResource(R.string.settings_cookies_pick),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
+                    }
+                    HelperText(stringResource(R.string.settings_cookies_helper))
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.ErrorOutline,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .padding(top = 1.dp)
+                                    .size(18.dp),
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_cookies_warning),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
                     }
                 }
             }
@@ -485,7 +547,10 @@ fun SettingsScreen(
                             }
                         }
                     }
-                    FieldLabel(stringResource(R.string.settings_about_licenses))
+                    FieldLabel(
+                        text = stringResource(R.string.settings_about_licenses),
+                        icon = Icons.Rounded.Gavel,
+                    )
                     Surface(
                         onClick = { license = appLicense },
                         shape = RoundedCornerShape(14.dp),
@@ -591,25 +656,61 @@ private fun SettingsSection(
 }
 
 @Composable
-private fun SettingGroupLabel(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
+private fun <T> ChoiceTiles(
+    options: List<Pair<T, String>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
     val scheme = MaterialTheme.colorScheme
+    val hairline = LocalNazzilColors.current.hairline
     Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = scheme.primary,
-            modifier = Modifier.size(18.dp),
-        )
-        Text(
-            text = text,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = scheme.onSurface,
-        )
+        options.forEach { (value, label) ->
+            val isSelected = value == selected
+            Surface(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 52.dp)
+                    .selectable(
+                        selected = isSelected,
+                        enabled = enabled,
+                        onClick = { onSelect(value) },
+                        role = Role.RadioButton,
+                    ),
+                shape = RoundedCornerShape(16.dp),
+                color = when {
+                    isSelected -> if (enabled) scheme.primary else scheme.primary.copy(alpha = 0.55f)
+                    enabled -> scheme.surfaceVariant.copy(alpha = 0.5f)
+                    else -> scheme.surfaceVariant.copy(alpha = 0.3f)
+                },
+                contentColor = when {
+                    isSelected -> scheme.onPrimary
+                    enabled -> scheme.onSurface
+                    else -> scheme.onSurface.copy(alpha = 0.45f)
+                },
+                border = if (isSelected) null else BorderStroke(1.dp, hairline),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 6.dp, vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
     }
 }
 

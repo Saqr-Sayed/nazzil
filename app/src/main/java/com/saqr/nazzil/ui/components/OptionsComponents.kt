@@ -198,11 +198,12 @@ fun DropdownOption(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     helper: String? = null,
+    labelIcon: ImageVector? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     var expanded by remember { mutableStateOf(false) }
     Column(modifier = modifier.fillMaxWidth()) {
-        FieldLabel(label)
+        FieldLabel(label, icon = labelIcon)
         Spacer(Modifier.padding(top = 3.dp))
         Box(modifier = Modifier.fillMaxWidth()) {
             Surface(
@@ -274,13 +275,35 @@ fun DropdownOption(
 }
 
 @Composable
-fun FieldLabel(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurface,
-    )
+fun FieldLabel(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+    if (icon != null) {
+        Row(
+            modifier = modifier,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                text = text,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    } else {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = modifier,
+        )
+    }
 }
 
 @Composable
@@ -320,10 +343,11 @@ fun OptionTextField(
     keyboardType: KeyboardType = KeyboardType.Text,
     trailingText: String? = null,
     ltr: Boolean = false,
+    labelIcon: ImageVector? = null,
 ) {
     val direction = if (ltr) TextDirection.Ltr else TextDirection.Content
     Column(modifier = modifier.fillMaxWidth()) {
-        FieldLabel(label)
+        FieldLabel(label, icon = labelIcon)
         Spacer(Modifier.padding(top = 3.dp))
         OutlinedTextField(
             value = value,
