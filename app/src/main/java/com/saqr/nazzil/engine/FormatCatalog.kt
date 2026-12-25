@@ -2,6 +2,10 @@ package com.saqr.nazzil.engine
 
 import kotlin.math.roundToInt
 
+/** Standard quality uses the shorter side, so portrait videos read 1080p instead of 1920p. */
+private fun videoResolution(width: Int?, height: Int?): Int? =
+    if (width != null && height != null && width > 0 && height > 0) minOf(width, height) else height?.takeIf { it > 0 }
+
 data class FormatRow(
     val formatId: String,
     val ext: String,
@@ -77,7 +81,7 @@ object FormatCatalog {
         return FormatRow(
             formatId = id,
             ext = f.ext.orEmpty(),
-            height = f.height,
+            height = videoResolution(f.width, f.height),
             fps = f.fps,
             abr = f.abr,
             videoCodec = if (v) codecName(f.vcodec) else null,
@@ -95,12 +99,12 @@ object FormatCatalog {
 
         val videoRows = usable.filter { hasVideo(it) }
             .sortedWith(
-                compareByDescending<FormatInfo> { it.height ?: 0 }
+                compareByDescending<FormatInfo> { videoResolution(it.width, it.height) ?: 0 }
                     .thenByDescending { fpsBucket(it.fps) }
                     .thenByDescending { hasAudio(it) }
                     .thenByDescending { it.tbr ?: 0.0 }
             )
-            .distinctBy { listOf(it.height ?: 0, fpsBucket(it.fps), it.ext.orEmpty().lowercase(), codecName(it.vcodec).orEmpty()) }
+            .distinctBy { listOf(videoResolution(it.width, it.height) ?: 0, fpsBucket(it.fps), it.ext.orEmpty().lowercase(), codecName(it.vcodec).orEmpty()) }
             .mapNotNull { toRow(it) }
             .take(MAX_VIDEO_ROWS)
 

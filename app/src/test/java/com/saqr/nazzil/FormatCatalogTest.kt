@@ -130,4 +130,30 @@ class FormatCatalogTest {
         assertNull(FormatCatalog.codecName("none"))
         assertNull(FormatCatalog.codecName(null))
     }
+
+    @Test
+    fun portraitFormatsUseStandardResolutionNames() {
+        val rows = FormatCatalog.buildRows(
+            listOf(
+                video("270", width = 1080, height = 1920, tbr = 3000.0),
+                video("232", width = 720, height = 1280, tbr = 2000.0),
+                video("231", width = 480, height = 854, tbr = 1200.0),
+                video("605", width = 360, height = 640, vcodec = "vp09.00.31.08", ext = "webm", tbr = 700.0),
+                video("229", width = 240, height = 426, tbr = 400.0),
+            )
+        )
+        assertEquals(listOf("1080p", "720p", "480p", "360p", "240p"), rows.map { it.resolutionLabel })
+
+        val deduped = FormatCatalog.buildRows(
+            listOf(
+                video("a", width = 480, height = 854, tbr = 1200.0),
+                video("b", width = 480, height = 854, tbr = 900.0),
+            )
+        )
+        assertEquals(1, deduped.size)
+        assertEquals("a", deduped.single().formatId)
+
+        val fallback = FormatCatalog.buildRows(listOf(video("c", width = null, height = 720)))
+        assertEquals("720p", fallback.single().resolutionLabel)
+    }
 }
