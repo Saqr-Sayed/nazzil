@@ -2,4 +2,11 @@
 <resources>
     <string name="app_name">نزّل</string>
     <string name="tagline">من رابط… إلى ملفك.</string>
+
+    <string name="notification_channel_downloads">التنزيلات</string>
+    <string name="notification_channel_downloads_desc">تقدّم التنزيلات ونتائجها</string>
+    <string name="notification_preparing">جارٍ التحضير…</string>
+    <string name="notification_progress_title">جارٍ التنزيل</string>
+    <string name="notification_done_title">اكتمل التنزيل</string>
+    <string name="notification_failed_title">تعذّر التنزيل</string>
 </resources>

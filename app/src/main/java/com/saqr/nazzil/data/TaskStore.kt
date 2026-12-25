@@ -117,6 +117,18 @@ class TaskStore(context: Context, private val scope: CoroutineScope) {
         return updated
     }
 
+    /** Switches between DOWNLOADING and PROCESSING for an already-active task (e.g. playlist item boundaries). */
+    suspend fun setActiveStatus(id: String, status: TaskStatus): DownloadTask? {
+        if (status != TaskStatus.DOWNLOADING && status != TaskStatus.PROCESSING) return null
+        val now = System.currentTimeMillis()
+        val updated = mutate(id) { t ->
+            if (!t.status.isActive || t.status == status) return@mutate null
+            t.copy(status = status, updatedAt = now)
+        } ?: return null
+        submit { db.updateFull(updated) }
+        return updated
+    }
+
     suspend fun markProcessing(id: String): DownloadTask? {
         val now = System.currentTimeMillis()
         val updated = mutate(id) { t ->

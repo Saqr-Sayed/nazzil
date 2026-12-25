@@ -1,0 +1,23 @@
+package com.saqr.nazzil.downloads
+
+import com.saqr.nazzil.data.TaskStatus
+import com.saqr.nazzil.engine.DownloadPhase
+import com.saqr.nazzil.engine.OutputUpdate
+
+/** Pure status rules shared by DownloadService and covered by TaskTransitionsTest. */
+object TaskTransitions {
+    fun afterUpdate(current: TaskStatus, update: OutputUpdate): TaskStatus {
+        if (current == TaskStatus.PAUSED || current == TaskStatus.COMPLETED || current == TaskStatus.FAILED) return current
+        return when {
+            update.isPostProcessing || update.status == DownloadPhase.PROCESSING -> TaskStatus.PROCESSING
+            update.status == DownloadPhase.DOWNLOADING -> TaskStatus.DOWNLOADING
+            else -> current
+        }
+    }
+
+    fun afterResult(current: TaskStatus, success: Boolean): TaskStatus = when {
+        current == TaskStatus.PAUSED || current == TaskStatus.COMPLETED -> current
+        success -> TaskStatus.COMPLETED
+        else -> TaskStatus.FAILED
+    }
+}
