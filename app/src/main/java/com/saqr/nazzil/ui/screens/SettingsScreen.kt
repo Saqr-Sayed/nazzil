@@ -7,6 +7,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,9 +32,10 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Key
-import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material3.AlertDialog
@@ -57,6 +59,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -75,11 +78,12 @@ import com.saqr.nazzil.engine.DownloadArgsBuilder
 import com.saqr.nazzil.ui.UpdateUiState
 import com.saqr.nazzil.ui.components.BrandLockup
 import com.saqr.nazzil.ui.components.ChipGroup
+import com.saqr.nazzil.ui.components.DropdownOption
 import com.saqr.nazzil.ui.components.EngineBadge
 import com.saqr.nazzil.ui.components.FieldLabel
 import com.saqr.nazzil.ui.components.HelperText
 import com.saqr.nazzil.ui.components.NazzilButton
-import com.saqr.nazzil.ui.components.OptionSection
+import com.saqr.nazzil.ui.components.NazzilCard
 import com.saqr.nazzil.ui.components.OptionTextField
 import com.saqr.nazzil.ui.components.TemplatePreview
 import com.saqr.nazzil.ui.theme.LocalNazzilColors
@@ -92,6 +96,8 @@ private const val CUSTOM_FOLDER_KEY = "__custom__"
 private val presetFolders = listOf("Nazzil", "Nazzil/Video", "Nazzil/Audio")
 
 private data class LicenseEntry(val titleRes: Int, val asset: String)
+
+private val appLicense = LicenseEntry(R.string.settings_license_app, "licenses/GPL-3.0.txt")
 
 @Composable
 fun SettingsScreen(
@@ -129,32 +135,21 @@ fun SettingsScreen(
         messages.collect { resId -> snackbarHostState.showSnackbar(context.getString(resId)) }
     }
 
-    val licenses = listOf(
-        LicenseEntry(R.string.settings_license_app, "licenses/GPL-3.0.txt"),
-        LicenseEntry(R.string.settings_license_ytdlp, "licenses/UNLICENSE.txt"),
-        LicenseEntry(R.string.settings_license_library, "licenses/GPL-3.0.txt"),
-        LicenseEntry(R.string.settings_license_ffmpeg, "licenses/FFMPEG-NOTICE.txt"),
-        LicenseEntry(R.string.settings_license_aria2, "licenses/ARIA2-NOTICE.txt"),
-        LicenseEntry(R.string.settings_license_python, "licenses/PSF-LICENSE.txt"),
-        LicenseEntry(R.string.settings_license_alexandria, "licenses/Alexandria-OFL.txt"),
-        LicenseEntry(R.string.settings_license_plex, "licenses/IBMPlexSansArabic-OFL.txt"),
-    )
-
     Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "header") {
                 SettingsHeader()
             }
 
             item(key = "appearance") {
-                OptionSection(
-                    title = stringResource(R.string.settings_section_appearance),
+                SettingsSection(
+                    title = stringResource(R.string.settings_section_appearance_language),
                     icon = Icons.Rounded.Palette,
                 ) {
                     FieldLabel(stringResource(R.string.settings_theme_label))
@@ -168,14 +163,7 @@ fun SettingsScreen(
                         onSelect = onSetTheme,
                     )
                     HelperText(stringResource(R.string.settings_theme_helper))
-                }
-            }
-
-            item(key = "language") {
-                OptionSection(
-                    title = stringResource(R.string.settings_section_language),
-                    icon = Icons.Rounded.Language,
-                ) {
+                    Spacer(Modifier.height(2.dp))
                     FieldLabel(stringResource(R.string.settings_language_label))
                     ChipGroup(
                         options = listOf(
@@ -190,23 +178,22 @@ fun SettingsScreen(
             }
 
             item(key = "storage") {
-                OptionSection(
+                SettingsSection(
                     title = stringResource(R.string.settings_section_storage),
                     icon = Icons.Rounded.Folder,
                 ) {
-                    FieldLabel(stringResource(R.string.settings_folder_label))
-                    ChipGroup(
-                        options = presetFolders.map { it to it } +
-                            (CUSTOM_FOLDER_KEY to stringResource(R.string.settings_folder_custom)),
-                        selected = if (customFolderMode) CUSTOM_FOLDER_KEY else settings.outputFolder,
-                        onSelect = { key ->
-                            if (key == CUSTOM_FOLDER_KEY) {
+                    DropdownOption(
+                        label = stringResource(R.string.settings_folder_label),
+                        options = presetFolders.map { "Download/$it" } + stringResource(R.string.settings_folder_custom),
+                        selectedIndex = if (customFolderMode) presetFolders.size else presetFolders.indexOf(settings.outputFolder).coerceAtLeast(0),
+                        onSelect = { index ->
+                            if (index == presetFolders.size) {
                                 customFolderMode = true
                                 if (customFolderText.isBlank()) customFolderText = settings.outputFolder
                                 onSetOutputFolder(customFolderText)
                             } else {
                                 customFolderMode = false
-                                onSetOutputFolder(key)
+                                onSetOutputFolder(presetFolders[index])
                             }
                         },
                     )
@@ -248,7 +235,7 @@ fun SettingsScreen(
             }
 
             item(key = "downloads") {
-                OptionSection(
+                SettingsSection(
                     title = stringResource(R.string.settings_section_downloads),
                     icon = Icons.Rounded.Download,
                 ) {
@@ -277,7 +264,7 @@ fun SettingsScreen(
             item(key = "engine") {
                 val running = updateState is UpdateUiState.Running
                 val done = updateState as? UpdateUiState.Done
-                OptionSection(
+                SettingsSection(
                     title = stringResource(R.string.settings_section_engine),
                     icon = Icons.Rounded.Tune,
                 ) {
@@ -351,7 +338,7 @@ fun SettingsScreen(
 
             item(key = "cookies") {
                 val cookiesName = settings.cookiesName
-                OptionSection(
+                SettingsSection(
                     title = stringResource(R.string.settings_section_cookies),
                     icon = Icons.Rounded.Key,
                 ) {
@@ -432,7 +419,7 @@ fun SettingsScreen(
 
             item(key = "about") {
                 val nazzil = LocalNazzilColors.current
-                OptionSection(
+                SettingsSection(
                     title = stringResource(R.string.settings_section_about),
                     icon = Icons.Rounded.Article,
                 ) {
@@ -440,57 +427,92 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        BrandLockup(markSize = 42.dp)
+                        BrandLockup(markSize = 40.dp)
                         Spacer(Modifier.weight(1f))
-                        Text(
-                            text = stringResource(
-                                R.string.settings_about_version,
-                                BuildConfig.VERSION_NAME,
-                                BuildConfig.VERSION_CODE,
-                            ),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                        ) {
+                            Text(
+                                text = stringResource(
+                                    R.string.settings_about_version,
+                                    BuildConfig.VERSION_NAME,
+                                    BuildConfig.VERSION_CODE,
+                                ),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            )
+                        }
                     }
                     Text(
                         text = stringResource(R.string.settings_about_tagline),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    FieldLabel(stringResource(R.string.settings_about_licenses))
-                    licenses.forEach { entry ->
-                        Surface(
-                            onClick = { license = entry },
-                            shape = RoundedCornerShape(14.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier.fillMaxWidth(),
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Article,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                Spacer(Modifier.width(8.dp))
+                            Icon(
+                                imageVector = Icons.Rounded.Person,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Column {
                                 Text(
-                                    text = stringResource(entry.titleRes),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.weight(1f),
+                                    text = stringResource(R.string.settings_about_developer),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                    contentDescription = null,
-                                    modifier = Modifier
-                                        .size(18.dp)
-                                        .rotate(180f),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                Text(
+                                    text = stringResource(R.string.developer_name),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                 )
                             }
+                        }
+                    }
+                    FieldLabel(stringResource(R.string.settings_about_licenses))
+                    Surface(
+                        onClick = { license = appLicense },
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Article,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.settings_license_app),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .size(18.dp)
+                                    .rotate(180f),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                     }
                     Surface(
@@ -532,34 +554,67 @@ fun SettingsScreen(
 }
 
 @Composable
+private fun SettingsSection(
+    title: String,
+    icon: ImageVector,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    NazzilCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                content = content,
+            )
+        }
+    }
+}
+
+@Composable
 private fun SettingsHeader() {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.settings_title),
-                style = MaterialTheme.typography.headlineLarge,
+                style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground,
                 fontWeight = FontWeight.Bold,
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(2.dp))
             Text(
                 text = stringResource(R.string.settings_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Spacer(Modifier.size(12.dp))
         Surface(
-            shape = RoundedCornerShape(18.dp),
+            shape = RoundedCornerShape(14.dp),
             color = LocalNazzilColors.current.accentSoft,
             contentColor = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(52.dp),
+            modifier = Modifier.size(44.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
-                    imageVector = Icons.Rounded.Tune,
+                    imageVector = Icons.Rounded.Settings,
                     contentDescription = null,
-                    modifier = Modifier.size(26.dp),
+                    modifier = Modifier.size(22.dp),
                 )
             }
         }
