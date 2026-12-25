@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,25 +22,33 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Article
+import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -62,6 +71,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -152,27 +162,21 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_section_appearance_language),
                     icon = Icons.Rounded.Palette,
                 ) {
-                    FieldLabel(stringResource(R.string.settings_theme_label))
-                    ChipGroup(
-                        options = listOf(
-                            AppTheme.SYSTEM to stringResource(R.string.settings_theme_system),
-                            AppTheme.LIGHT to stringResource(R.string.settings_theme_light),
-                            AppTheme.DARK to stringResource(R.string.settings_theme_dark),
-                        ),
-                        selected = settings.theme,
-                        onSelect = onSetTheme,
+                    SettingGroupLabel(
+                        icon = Icons.Rounded.Tune,
+                        text = stringResource(R.string.settings_theme_label),
                     )
+                    ThemeSelector(selected = settings.theme, onSelect = onSetTheme)
                     HelperText(stringResource(R.string.settings_theme_helper))
-                    Spacer(Modifier.height(2.dp))
-                    FieldLabel(stringResource(R.string.settings_language_label))
-                    ChipGroup(
-                        options = listOf(
-                            "ar" to stringResource(R.string.settings_language_arabic),
-                            "en" to stringResource(R.string.settings_language_english),
-                        ),
-                        selected = settings.language,
-                        onSelect = onSetLanguage,
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 4.dp),
+                        color = LocalNazzilColors.current.hairline,
                     )
+                    SettingGroupLabel(
+                        icon = Icons.Rounded.Translate,
+                        text = stringResource(R.string.settings_language_label),
+                    )
+                    LanguageSelector(selected = settings.language, onSelect = onSetLanguage)
                     HelperText(stringResource(R.string.settings_language_helper))
                 }
             }
@@ -582,6 +586,127 @@ private fun SettingsSection(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 content = content,
             )
+        }
+    }
+}
+
+@Composable
+private fun SettingGroupLabel(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = scheme.primary,
+            modifier = Modifier.size(18.dp),
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = scheme.onSurface,
+        )
+    }
+}
+
+@Composable
+private fun ThemeSelector(selected: AppTheme, onSelect: (AppTheme) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val hairline = LocalNazzilColors.current.hairline
+    val options = listOf(
+        Triple(AppTheme.SYSTEM, R.string.settings_theme_system, Icons.Rounded.BrightnessAuto),
+        Triple(AppTheme.LIGHT, R.string.settings_theme_light, Icons.Rounded.LightMode),
+        Triple(AppTheme.DARK, R.string.settings_theme_dark, Icons.Rounded.DarkMode),
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEach { (theme, labelRes, icon) ->
+            val isSelected = theme == selected
+            Surface(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 76.dp)
+                    .selectable(selected = isSelected, onClick = { onSelect(theme) }, role = Role.RadioButton),
+                shape = RoundedCornerShape(16.dp),
+                color = if (isSelected) scheme.primary else scheme.surfaceVariant.copy(alpha = 0.5f),
+                contentColor = if (isSelected) scheme.onPrimary else scheme.onSurfaceVariant,
+                border = if (isSelected) null else BorderStroke(1.dp, hairline),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 6.dp, vertical = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+                ) {
+                    Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(24.dp))
+                    Text(
+                        text = stringResource(labelRes),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LanguageSelector(selected: String, onSelect: (String) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val hairline = LocalNazzilColors.current.hairline
+    val options = listOf(
+        "ar" to R.string.settings_language_arabic,
+        "en" to R.string.settings_language_english,
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEach { (code, labelRes) ->
+            val isSelected = selected == code
+            Surface(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 54.dp)
+                    .selectable(selected = isSelected, onClick = { onSelect(code) }, role = Role.RadioButton),
+                shape = RoundedCornerShape(16.dp),
+                color = if (isSelected) scheme.primary else scheme.surfaceVariant.copy(alpha = 0.5f),
+                contentColor = if (isSelected) scheme.onPrimary else scheme.onSurface,
+                border = if (isSelected) null else BorderStroke(1.dp, hairline),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Icon(
+                        imageVector = if (isSelected) Icons.Rounded.CheckCircle else Icons.Rounded.Language,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(labelRes),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
+                }
+            }
         }
     }
 }
