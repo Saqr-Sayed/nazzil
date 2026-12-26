@@ -3,7 +3,6 @@ package com.saqr.nazzil.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -37,15 +36,15 @@ import com.saqr.nazzil.ui.theme.LocalNazzilColors
 fun NazzilMark(
     modifier: Modifier = Modifier,
     size: Dp = 44.dp,
-    shape: Shape = RoundedCornerShape(size * 0.32f),
+    // Matches the launcher's rounded-square mask; the drawable is the exact central 72dp of the adaptive icon.
+    shape: Shape = RoundedCornerShape(size * 0.25f),
     contentDescription: String? = null,
 ) {
     Box(
         modifier = modifier
             .size(size)
             .clip(shape)
-            .background(Color(0xFFD9512B))
-            .border(1.dp, Color.White.copy(alpha = 0.14f), shape),
+            .background(Color(0xFFD9512B)),
         contentAlignment = Alignment.Center,
     ) {
         Image(
