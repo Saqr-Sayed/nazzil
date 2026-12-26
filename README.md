@@ -91,7 +91,7 @@ Outputs land in `app/build/outputs/apk/debug/` and `app/build/outputs/apk/releas
 
 ## Credits & license
 
-Nazzil is **free software under GPL-3.0** (see [LICENSE](LICENSE)). Built by **محمد البرنجي**. Privacy policy: [PRIVACY.md](PRIVACY.md).
+Nazzil is **free software under GPL-3.0** (see [LICENSE](LICENSE)). Built by **Sayed Saqr & Mohammed Elbringy** (السيد صقر ومحمد البرنجي). Privacy policy: [PRIVACY.md](PRIVACY.md).
 
 Powered by [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense), [youtubedl-android](https://github.com/yausername/youtubedl-android) and FFmpeg (GPL-3.0), Python (PSF-2.0), plus the Alexandria and IBM Plex Sans Arabic fonts (SIL OFL 1.1). Full third-party notices live in [NOTICE](NOTICE) and inside the app under `assets/licenses/`.
 
