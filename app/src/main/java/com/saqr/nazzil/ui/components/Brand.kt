@@ -32,9 +32,7 @@ import com.saqr.nazzil.R
 import com.saqr.nazzil.ui.theme.DisplayBrand
 import com.saqr.nazzil.ui.theme.LocalNazzilColors
 
-private val BrandInk = Color(0xFF171E1B)
-
-/** The Nazzil mark: a download ring around a falling arrow and tray. */
+/** The Nazzil mark: the tilted cream card with a terracotta Noon and a saffron dot. */
 @Composable
 fun NazzilMark(
     modifier: Modifier = Modifier,
@@ -46,8 +44,8 @@ fun NazzilMark(
         modifier = modifier
             .size(size)
             .clip(shape)
-            .background(BrandInk)
-            .border(1.dp, Color.White.copy(alpha = 0.12f), shape),
+            .background(Color(0xFFD9512B))
+            .border(1.dp, Color.White.copy(alpha = 0.14f), shape),
         contentAlignment = Alignment.Center,
     ) {
         Image(

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">نزّل</string>
+    <string name="app_name">نَزِّل</string>
 
     <string name="notification_channel_downloads">التنزيلات</string>
     <string name="notification_channel_downloads_desc">تقدّم التنزيلات ونتائجها</string>
