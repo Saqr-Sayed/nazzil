@@ -133,6 +133,8 @@ private fun TemplateBlockList(
                     position = index + 1,
                     canMoveUp = !isExt && index > 0,
                     canMoveDown = !isExt && index < nonExtCount - 1,
+                    // Keep at least one naming block; a template of only %(ext)s produces colliding names like "mp4".
+                    canRemove = !isExt && nonExtCount > 1,
                     onMoveUp = {
                         if (index > 0) {
                             val next = fields.toMutableList()
@@ -164,6 +166,7 @@ private fun TemplateBlockRow(
     position: Int,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
+    canRemove: Boolean,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
     onRemove: () -> Unit,
@@ -261,11 +264,11 @@ private fun TemplateBlockRow(
                     modifier = Modifier.size(20.dp),
                 )
             }
-            IconButton(onClick = onRemove, modifier = Modifier.size(34.dp)) {
+            IconButton(onClick = onRemove, enabled = canRemove, modifier = Modifier.size(34.dp)) {
                 Icon(
                     imageVector = Icons.Rounded.Close,
                     contentDescription = stringResource(R.string.template_blocks_remove),
-                    tint = scheme.onSurfaceVariant,
+                    tint = if (canRemove) scheme.onSurfaceVariant else scheme.onSurfaceVariant.copy(alpha = 0.3f),
                     modifier = Modifier.size(20.dp),
                 )
             }

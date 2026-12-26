@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.media.MediaScannerConnection
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.widget.Toast
@@ -499,6 +500,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 container.taskStore.create(task)
             } catch (e: Exception) {
+                withContext(Dispatchers.IO) { runCatching { File(container.tempDir, taskId).deleteRecursively() } }
                 _messages.tryEmit(R.string.analyze_error_enqueue)
                 return@launch
             }
@@ -638,7 +640,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 return@launch
             }
             val file = File(task.outputPath!!)
-            val deleted = withContext(Dispatchers.IO) { file.isFile && file.delete() }
+            val deleted = withContext(Dispatchers.IO) {
+                (file.isFile && file.delete()).also { removed ->
+                    if (removed) MediaScannerConnection.scanFile(getApplication(), arrayOf(file.absolutePath), null, null)
+                }
+            }
             if (deleted) {
                 try {
                     container.taskStore.clearOutput(task.id)

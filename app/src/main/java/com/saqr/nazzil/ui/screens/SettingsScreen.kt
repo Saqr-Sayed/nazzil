@@ -214,8 +214,9 @@ fun SettingsScreen(
                         OptionTextField(
                             value = customFolderText,
                             onValueChange = { value ->
-                                customFolderText = value.take(64)
-                                onSetOutputFolder(value)
+                                val clipped = value.take(64)
+                                customFolderText = clipped
+                                onSetOutputFolder(clipped)
                             },
                             label = stringResource(R.string.settings_folder_custom_label),
                             placeholder = stringResource(R.string.settings_folder_custom_placeholder),
@@ -282,8 +283,9 @@ fun SettingsScreen(
                         label = stringResource(R.string.settings_template_label),
                         template = templateText,
                         onTemplateChange = { value ->
-                            templateText = value.take(256)
-                            onSetDefaultTemplate(value)
+                            val clipped = value.take(256)
+                            templateText = clipped
+                            onSetDefaultTemplate(clipped)
                         },
                         helper = stringResource(R.string.settings_template_helper),
                     )
