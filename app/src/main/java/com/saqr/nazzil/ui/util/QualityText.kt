@@ -10,11 +10,9 @@ import com.saqr.nazzil.engine.FormatRow
 import com.saqr.nazzil.engine.PlaylistMode
 import com.saqr.nazzil.engine.QualityPreset
 import com.saqr.nazzil.engine.Recode
+import com.saqr.nazzil.engine.audioMode
 import com.saqr.nazzil.engine.SponsorMode
 import kotlin.math.roundToInt
-
-private fun isAudioMode(o: DownloadOptions): Boolean =
-    o.extractAudio || o.quality == QualityPreset.AUDIO_MP3 || o.quality == QualityPreset.AUDIO_M4A
 
 @Composable
 private fun audioFormatName(o: DownloadOptions): String =
@@ -41,14 +39,14 @@ private fun extrasSuffix(o: DownloadOptions, includeContainer: Boolean): String 
 /** The quality that "Auto" in the format sheet resolves to. */
 @Composable
 fun autoQualityLabel(o: DownloadOptions): String {
-    if (isAudioMode(o)) return audioExtractLabel(o)
+    if (o.audioMode) return audioExtractLabel(o)
     return stringResource(R.string.analyze_quality_best_format) + extrasSuffix(o, includeContainer = true)
 }
 
 /** Human label of the quality preset (ignoring any manually selected format). */
 @Composable
 fun presetQualityLabel(o: DownloadOptions): String {
-    if (isAudioMode(o)) return audioExtractLabel(o)
+    if (o.audioMode) return audioExtractLabel(o)
     val base = when (o.quality) {
         QualityPreset.BEST -> stringResource(R.string.analyze_quality_best_format)
         QualityPreset.P1080 -> "1080p"
@@ -64,7 +62,7 @@ fun presetQualityLabel(o: DownloadOptions): String {
 /** What the current draft will actually ask yt-dlp for. */
 @Composable
 fun qualityLabel(o: DownloadOptions, rows: List<FormatRow>): String {
-    if (isAudioMode(o)) return audioExtractLabel(o)
+    if (o.audioMode) return audioExtractLabel(o)
     if (o.customFormatExpr.isNotBlank()) return stringResource(R.string.analyze_quality_custom_expr)
     if (o.quality == QualityPreset.CUSTOM) {
         val row = o.selectedFormatId?.let { id -> rows.firstOrNull { it.formatId == id } }
@@ -88,13 +86,13 @@ fun qualityLabel(o: DownloadOptions, rows: List<FormatRow>): String {
 @Composable
 fun optionsSummary(o: DownloadOptions): String {
     val parts = mutableListOf<String>()
-    if (!isAudioMode(o)) {
+    if (!o.audioMode) {
         if (o.container != Container.AUTO) parts += o.container.ytName!!.uppercase()
         if (o.recode != Recode.NONE) {
             parts += stringResource(R.string.analyze_options_summary_recode, o.recode.ytName!!.uppercase())
         }
     }
-    if (isAudioMode(o)) parts += stringResource(R.string.analyze_options_summary_audio, audioFormatName(o))
+    if (o.audioMode) parts += stringResource(R.string.analyze_options_summary_audio, audioFormatName(o))
     if (o.writeSubs || o.writeAutoSubs || o.embedSubs) {
         parts += stringResource(
             if (o.embedSubs) R.string.analyze_options_summary_subs_embedded else R.string.analyze_options_summary_subs,

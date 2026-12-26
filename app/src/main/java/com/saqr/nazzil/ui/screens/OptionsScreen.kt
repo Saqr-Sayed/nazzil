@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.saqr.nazzil.R
 import com.saqr.nazzil.engine.AudioFormat
+import com.saqr.nazzil.engine.audioMode
 import com.saqr.nazzil.engine.Container
 import com.saqr.nazzil.engine.DownloadOptions
 import com.saqr.nazzil.engine.QualityPreset
@@ -121,9 +122,7 @@ fun OptionsScreen(
         sponsorCategoryKeys[7] to stringResource(R.string.options_sponsor_cat_filler),
     )
 
-    val audioMode = draft.extractAudio ||
-        draft.quality == QualityPreset.AUDIO_MP3 ||
-        draft.quality == QualityPreset.AUDIO_M4A
+    val audioMode = draft.audioMode
 
     Scaffold(
         modifier = modifier.fillMaxSize().statusBarsPadding(),

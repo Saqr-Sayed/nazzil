@@ -176,14 +176,6 @@ class TaskStore(private val db: TaskDao, scope: CoroutineScope) {
         }
     }
 
-    suspend fun markProcessing(id: String): DownloadTask? {
-        val now = System.currentTimeMillis()
-        return mutateAndPersist(id) { t ->
-            if (t.status != TaskStatus.DOWNLOADING && t.status != TaskStatus.PROCESSING) return@mutateAndPersist null
-            if (t.status == TaskStatus.PROCESSING) return@mutateAndPersist null
-            t.copy(status = TaskStatus.PROCESSING, updatedAt = now)
-        }
-    }
 
     suspend fun markPaused(id: String): DownloadTask? {
         val now = System.currentTimeMillis()

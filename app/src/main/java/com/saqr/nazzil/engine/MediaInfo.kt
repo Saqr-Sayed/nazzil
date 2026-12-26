@@ -125,9 +125,12 @@ data class DownloadOptions(
     /** Temporary analysis JSON used with --load-info-json for single-video tasks. */
     val infoJsonFile: String? = null,
     val outputDir: String = "",
-    val isPlaylistUrl: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_TEMPLATE = OutputTemplate.DEFAULT
     }
 }
+
+/** True when the user wants an audio-only result. */
+val DownloadOptions.audioMode: Boolean
+    get() = extractAudio || quality == QualityPreset.AUDIO_MP3 || quality == QualityPreset.AUDIO_M4A

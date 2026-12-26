@@ -11,9 +11,7 @@
     <string name="tab_home">Home</string>
     <string name="tab_downloads">Downloads</string>
     <string name="tab_settings">Settings</string>
-    <string name="placeholder_coming_soon">This screen is being prepared.</string>
     <string name="cd_back">Back</string>
-    <string name="cd_nazzil_logo">Nazzil logo</string>
     <string name="engine_badge">yt-dlp %1$s</string>
     <string name="home_header_pill">Video • audio • playlists</string>
     <string name="home_url_placeholder">Paste a link…</string>
@@ -74,7 +72,6 @@
     <string name="analyze_playlist_badge">Playlist • %1$d items</string>
     <string name="analyze_playlist_title">Playlist</string>
     <string name="analyze_playlist_count">%1$d items</string>
-    <string name="analyze_playlist_first_100">first %1$d analyzed</string>
     <string name="analyze_playlist_total">of %1$d in the playlist</string>
     <string name="analyze_playlist_mode_all">Whole playlist</string>
     <string name="analyze_playlist_mode_current">Current only</string>
@@ -89,8 +86,6 @@
     <string name="analyze_playlist_folder">Folder per playlist</string>
     <string name="analyze_playlist_folder_hint">Put the playlist items in a folder named after the playlist.</string>
     <string name="analyze_playlist_quality_hint">The chosen quality is applied to every item in the playlist.</string>
-    <string name="analyze_playlist_entries_header">Playlist items</string>
-    <string name="cd_select_entry">Select %1$s</string>
 
     <!-- Quality and formats -->
     <string name="analyze_quality_title">Quality &amp; format</string>
@@ -156,7 +151,6 @@
     <string name="format_auto_subtitle">Follows preset: %1$s</string>
     <string name="format_badge_video_only">Video only</string>
     <string name="format_badge_with_audio">With audio</string>
-    <string name="format_badge_audio_only">Audio only</string>
     <string name="format_audio_title">Audio only</string>
     <string name="format_fps">%1$d fps</string>
     <string name="format_kbps">%1$d kbps</string>
@@ -412,5 +406,4 @@
     <string name="settings_about_disclaimer">Nazzil is an independent tool and is not affiliated with YouTube or any other platform. Download only content you have the right to download, and respect copyright and each platform terms of service.</string>
     <string name="settings_about_privacy">Everything runs on your device: no accounts, no analytics, no data collection.</string>
     <string name="settings_license_dialog_close">Close</string>
-    <string name="settings_license_loading">Loading…</string>
 </resources>

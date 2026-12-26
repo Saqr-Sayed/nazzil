@@ -14,9 +14,6 @@ object DownloadArgsBuilder {
         return segments.joinToString("/").ifBlank { DownloadOptions.DEFAULT_TEMPLATE }
     }
 
-    private fun isAudioMode(o: DownloadOptions): Boolean =
-        o.extractAudio || o.quality == QualityPreset.AUDIO_MP3 || o.quality == QualityPreset.AUDIO_M4A
-
     private fun selector(o: DownloadOptions, audioMode: Boolean): String {
         if (o.customFormatExpr.isNotBlank()) return o.customFormatExpr.trim()
         if (audioMode) return o.selectedFormatId?.takeIf { it.isNotBlank() } ?: "bestaudio/best"
@@ -29,7 +26,7 @@ object DownloadArgsBuilder {
     }
 
     fun displayQuality(o: DownloadOptions): String {
-        if (isAudioMode(o)) {
+        if (o.audioMode) {
             val suffix = if (o.audioQuality <= 0) "Best" else "Q${o.audioQuality.coerceAtMost(10)}"
             return "${o.audioFormat.displayName} · $suffix"
         }
@@ -59,7 +56,7 @@ object DownloadArgsBuilder {
         }
         args += "--newline"
 
-        val audioMode = isAudioMode(o)
+        val audioMode = o.audioMode
         args += "-f"
         args += selector(o, audioMode)
         // Prefer H.264 at the same resolution: AV1/VP9 files often lack thumbnails in phone file managers.

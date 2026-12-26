@@ -219,7 +219,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     _draft.value = DownloadOptions(
                         quality = QualityPreset.BEST,
                         playlistMode = PlaylistRules.defaultMode(success.isPlaylist, success.watchAndList),
-                        isPlaylistUrl = success.isPlaylist,
                         outputTemplate = container.settings.settings.value.defaultTemplate,
                         outputDir = container.settings.resolveOutputDir().absolutePath,
                     )
@@ -423,7 +422,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _draft.update { cur ->
             DownloadOptions().copy(
                 outputDir = cur.outputDir,
-                isPlaylistUrl = cur.isPlaylistUrl,
                 playlistMode = cur.playlistMode,
                 playlistItems = cur.playlistItems,
                 outputTemplate = container.settings.settings.value.defaultTemplate,
@@ -448,7 +446,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val options = base.copy(
                 outputDir = outDir.absolutePath,
                 cookiesFile = container.settings.cookiesFile()?.absolutePath,
-                isPlaylistUrl = success.isPlaylist,
             )
             val mode = options.playlistMode
             val multi = mode == PlaylistMode.ALL || mode == PlaylistMode.SELECTED

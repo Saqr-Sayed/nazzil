@@ -11,9 +11,7 @@
     <string name="tab_home">الرئيسية</string>
     <string name="tab_downloads">التنزيلات</string>
     <string name="tab_settings">الإعدادات</string>
-    <string name="placeholder_coming_soon">هذه الشاشة قيد الإعداد.</string>
     <string name="cd_back">رجوع</string>
-    <string name="cd_nazzil_logo">شعار نزّل</string>
     <string name="engine_badge">yt-dlp %1$s</string>
     <string name="home_header_pill">فيديو • صوت • قوائم تشغيل</string>
     <string name="home_url_placeholder">الصق الرابط هنا…</string>
@@ -74,7 +72,6 @@
     <string name="analyze_playlist_badge">قائمة تشغيل • %1$d عنصر</string>
     <string name="analyze_playlist_title">قائمة تشغيل</string>
     <string name="analyze_playlist_count">%1$d عنصر</string>
-    <string name="analyze_playlist_first_100">أول %1$d عنصر</string>
     <string name="analyze_playlist_total">من أصل %1$d في القائمة</string>
     <string name="analyze_playlist_mode_all">كل القائمة</string>
     <string name="analyze_playlist_mode_current">الحالية فقط</string>
@@ -89,8 +86,6 @@
     <string name="analyze_playlist_folder">مجلد لكل قائمة تشغيل</string>
     <string name="analyze_playlist_folder_hint">ضع عناصر القائمة في مجلد يحمل اسم القائمة.</string>
     <string name="analyze_playlist_quality_hint">تُطبَّق الجودة المختارة على جميع عناصر القائمة.</string>
-    <string name="analyze_playlist_entries_header">عناصر القائمة</string>
-    <string name="cd_select_entry">تحديد %1$s</string>
 
     <!-- Quality and formats -->
     <string name="analyze_quality_title">الجودة والصيغة</string>
@@ -156,7 +151,6 @@
     <string name="format_auto_subtitle">حسب المخطط: %1$s</string>
     <string name="format_badge_video_only">فيديو فقط</string>
     <string name="format_badge_with_audio">مع صوت</string>
-    <string name="format_badge_audio_only">صوت فقط</string>
     <string name="format_audio_title">صوت فقط</string>
     <string name="format_fps">%1$d إطار/ث</string>
     <string name="format_kbps">%1$d ك.ب/ث</string>
@@ -412,5 +406,4 @@
     <string name="settings_about_disclaimer">«نزّل» أداة مستقلة وغير تابعة لـ YouTube أو أي منصة أخرى. نزّل فقط المحتوى الذي تملك حق تنزيله، واحترم حقوق النشر وشروط استخدام كل منصة.</string>
     <string name="settings_about_privacy">كل شيء يعمل على جهازك: بلا حسابات، بلا تحليلات، وبلا جمع بيانات.</string>
     <string name="settings_license_dialog_close">إغلاق</string>
-    <string name="settings_license_loading">جارٍ التحميل…</string>
 </resources>

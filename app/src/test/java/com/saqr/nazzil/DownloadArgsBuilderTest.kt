@@ -235,12 +235,12 @@ class DownloadArgsBuilderTest {
     @Test
     fun playlistFlagsFollowMode() {
         assertTrue(build(opts { copy(playlistMode = PlaylistMode.NONE) }).args.contains("--no-playlist"))
-        assertTrue(build(opts { copy(playlistMode = PlaylistMode.CURRENT, isPlaylistUrl = true) }).args.contains("--no-playlist"))
-        val all = build(opts { copy(playlistMode = PlaylistMode.ALL, isPlaylistUrl = true) }).args
+        assertTrue(build(opts { copy(playlistMode = PlaylistMode.CURRENT) }).args.contains("--no-playlist"))
+        val all = build(opts { copy(playlistMode = PlaylistMode.ALL) }).args
         assertTrue(all.contains("--yes-playlist"))
         assertNull(all.after("--playlist-items"))
         val selected = build(opts {
-            copy(playlistMode = PlaylistMode.SELECTED, isPlaylistUrl = true, playlistItems = listOf(5, 2, 5, 9))
+            copy(playlistMode = PlaylistMode.SELECTED, playlistItems = listOf(5, 2, 5, 9))
         }).args
         assertTrue(selected.contains("--yes-playlist"))
         assertEquals("2,5,9", selected.after("--playlist-items"))
