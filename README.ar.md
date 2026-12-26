@@ -35,7 +35,7 @@
 | المحاكيات وأجهزة x86 | `Nazzil-<version>-x86_64.apk` أو `Nazzil-<version>-x86.apk` |
 
 - يتطلب **أندرويد 8.0 فأحدث (API 26)**، ومساحة فارغة تقارب 300 ميغابايت للتطبيق مع محركه المستخرج.
-- ملفات الإصدارات هنا **موقّعة بمفتاح debug** للتجربة والتثبيت المباشر — قد يظهر تحذير Play Protect، وهي غير صالحة للنشر على Google Play. للنشر ابنِ نسخة بمفتاح إصدار خاص بك.
+- ملفات APK وملف حزمة أندرويد `Nazzil-<version>-release.aab` في صفحة الإصدارات **موقّعة بمفتاح إصدار المشروع (upload key)** وجاهزة للتثبيت، والملف `.aab` جاهز للرفع إلى Google Play. (نسخ 1.2.0 التجريبية السابقة الموقّعة بمفتاح debug تُستبدل — إن ثبّتّ إحداها فأزلها مرة واحدة قبل تثبيت النسخة الموقّعة بمفتاح الإصدار لاختلاف التوقيع.)
 
 ### البناء من المصدر
 
@@ -47,8 +47,11 @@ cd nazzil
 echo "sdk.dir=$HOME/Android/Sdk" > local.properties
 ./gradlew :app:testDebugUnitTest      # 168 اختبار وحدة
 ./gradlew :app:assembleDebug          # نسخ debug مقسّمة حسب المعمارية
-./gradlew :app:assembleRelease        # نسخة release مصغّرة بـ R8 مع تقليص الموارد
+./gradlew :app:assembleRelease        # APKs release لكل معمارية (R8 + تقليص الموارد)
+./gradlew :app:bundleRelease -PbundleBuild   # حزمة AAB جاهزة لمتجر Play (كل المعماريات)
 ```
+
+تُوقَّع نسخ الإصدار تلقائياً عند وجود `keystore.properties` في جذر المستودع (وهو مستثنى من Git)؛ وبدونه تبقى النواتج غير موقّعة لتوقيعها بمفتاحك.
 
 تجد النواتج في `app/build/outputs/apk/debug/` و`app/build/outputs/apk/release/`.
 
@@ -70,7 +73,7 @@ echo "sdk.dir=$HOME/Android/Sdk" > local.properties
 
 ## الشكر والترخيص
 
-«نَزِّل» **برنامج حر تحت رخصة GPL-3.0** (انظر [LICENSE](LICENSE)). من تطوير **محمد البرنجي**.
+«نَزِّل» **برنامج حر تحت رخصة GPL-3.0** (انظر [LICENSE](LICENSE)). من تطوير **محمد البرنجي**. سياسة الخصوصية: [PRIVACY.md](PRIVACY.md).
 
 يعمل بفضل [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense) و[youtubedl-android](https://github.com/yausername/youtubedl-android) وFFmpeg (GPL-3.0) وPython (PSF-2.0)، وخطّي Alexandria وIBM Plex Sans Arabic (SIL OFL 1.1). إشعارات الطرف الثالث الكاملة في [NOTICE](NOTICE) وداخل التطبيق في `assets/licenses/`.
 

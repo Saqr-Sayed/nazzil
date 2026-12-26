@@ -22,3 +22,8 @@ captures/
 AGENTS.md
 CLAUDE.md
 docs/superpowers/
+
+# Release signing secrets (never commit)
+keystore.properties
+*.jks
+*.keystore

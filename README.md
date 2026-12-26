@@ -35,7 +35,7 @@ Grab the APK for your phone from the **[Releases page](https://github.com/Saqr-S
 | Emulators / x86 devices | `Nazzil-<version>-x86_64.apk` or `Nazzil-<version>-x86.apk` |
 
 - **Android 8.0+ (API 26)** and roughly 300 MB of free storage for the app plus its extracted engine.
-- Release APKs here are **signed with a debug key** for testing and sideloading — Android may show a Play Protect warning, and they are not eligible for Google Play. Build from source with your own release key for publishing.
+- The APKs and the Android App Bundle (`Nazzil-<version>-release.aab`) on the Releases page are **signed with the project's release (upload) key** and are ready to install; the `.aab` is ready to upload to Google Play. (Earlier 1.2.0 testing APKs signed with the debug key are being replaced — if you installed one, uninstall it once before installing the release-signed APK, since the signatures differ.)
 
 ### Build from source
 
@@ -47,8 +47,11 @@ cd nazzil
 echo "sdk.dir=$HOME/Android/Sdk" > local.properties
 ./gradlew :app:testDebugUnitTest      # 168 unit tests
 ./gradlew :app:assembleDebug          # debug APKs, split per ABI
-./gradlew :app:assembleRelease        # minified with R8 + resource shrinking
+./gradlew :app:assembleRelease        # per-ABI release APKs (R8 + resource shrinking)
+./gradlew :app:bundleRelease -PbundleBuild   # Play-ready AAB (all ABIs)
 ```
+
+Release builds are signed automatically when `keystore.properties` exists in the repository root (kept out of Git). Without it, release outputs stay unsigned for you to sign with your own key.
 
 Outputs land in `app/build/outputs/apk/debug/` and `app/build/outputs/apk/release/`.
 
@@ -70,7 +73,7 @@ Outputs land in `app/build/outputs/apk/debug/` and `app/build/outputs/apk/releas
 
 ## Credits & license
 
-Nazzil is **free software under GPL-3.0** (see [LICENSE](LICENSE)). Built by **محمد البرنجي**.
+Nazzil is **free software under GPL-3.0** (see [LICENSE](LICENSE)). Built by **محمد البرنجي**. Privacy policy: [PRIVACY.md](PRIVACY.md).
 
 Powered by [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense), [youtubedl-android](https://github.com/yausername/youtubedl-android) and FFmpeg (GPL-3.0), Python (PSF-2.0), plus the Alexandria and IBM Plex Sans Arabic fonts (SIL OFL 1.1). Full third-party notices live in [NOTICE](NOTICE) and inside the app under `assets/licenses/`.
 
