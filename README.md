@@ -1,98 +1,98 @@
 # نَزِّل · Nazzil
 
-**English** · [العربية](README.ar.md)
+**العربية (الافتراضية)** · [English](README.en.md)
 
-![Nazzil — a calm, Arabic-first Android front-end for yt-dlp](docs/brand/banner.png)
+![نَزِّل — واجهة أندرويد هادئة لتنزيل الفيديو والصوت عبر yt-dlp](docs/brand/banner.png)
 
-**Paste a link. Pick a quality. Nazzil downloads it — video, audio, or a whole playlist — right on your phone.**
-No accounts, no ads, no telemetry. Just a quiet, warm interface on top of the full power of [yt-dlp](https://github.com/yt-dlp/yt-dlp).
-
----
-
-## What it does
-
-- **Video & audio from 1000+ sites** through yt-dlp — up to 4K, with vertical Shorts labelled and selected by their shorter side (1080×1920 counts as 1080p).
-- **Playlists** — the whole list, just the current video, or selected entries (first 100 shown for picking); optional one-folder-per-playlist.
-- **Audio extraction** — MP3, M4A, Opus, FLAC, WAV or best audio, with a 0–10 quality scale.
-- **Extras when you want them** — subtitles (manual or auto, embedded or separate), thumbnails, metadata, chapters, SponsorBlock, download sections, speed limit, proxy and `cookies.txt`.
-- **A real download queue** — 1–3 parallel downloads, pause & resume, retry, a live log per task, share/open finished files, and a foreground-service notification that keeps going while you use other apps.
-- **Format picker & options** — presets (Best, 1080p, 720p, 480p, MP3, M4A), a manual format sheet, custom format expressions, container/recode choice, and a block-based filename template editor.
-- **Arabic first** — full RTL Arabic interface, English as an option, light/dark "paper & ink" themes, and Alexandria + IBM Plex Sans Arabic typography.
-- **Self-updating engine** — yt-dlp **2026.12.12** is bundled for offline first run. Auto-update (on by default) fetches the latest stable release once a day when the app opens; manual Stable/Nightly/Master updates roll back automatically if a new build fails to start.
-
-## Screenshots
-
-Captured on a TECNO KM6 (Android 15, 1080×2400) with real short Quran recitations downloaded by **عثمان مشعل الحداد**.
-
-| Home (Arabic) | Analyze | Formats |
-|:---:|:---:|:---:|
-| ![Home](docs/screenshots/home-ar.png) | ![Analyze](docs/screenshots/analyze-ar.png) | ![Formats](docs/screenshots/formats-ar.png) |
-
-| Options | Downloads | Engine & auto-update |
-|:---:|:---:|:---:|
-| ![Options](docs/screenshots/options-ar.png) | ![Downloads](docs/screenshots/downloads-ar.png) | ![Engine](docs/screenshots/engine-ar.png) |
-
-| Settings (Arabic) | Home (Dark) |
-|:---:|:---:|
-| ![Settings](docs/screenshots/settings-ar.png) | ![Home dark](docs/screenshots/home-ar-dark.png) |
-
-| Home (English) | Settings (English) |
-|:---:|:---:|
-| ![Home English](docs/screenshots/home-en.png) | ![Settings English](docs/screenshots/settings-en.png) |
+**الصق الرابط، اختر الجودة، ودع «نَزِّل» يتولّى الباقي — فيديو أو صوت أو قائمة تشغيل كاملة، على هاتفك مباشرة.**
+بلا حسابات، بلا إعلانات، وبلا تتبّع. مجرّد واجهة عربية هادئة ودافئة فوق قوة [yt-dlp](https://github.com/yt-dlp/yt-dlp) كاملة.
 
 ---
 
-## Download
+## ماذا يفعل؟
 
-Grab the APK for your phone from the **[Releases page](https://github.com/Saqr-Sayed/nazzil/releases)**.
+- **فيديو وصوت من أكثر من 1000 موقع** عبر yt-dlp — بجودات حتى 4K، والفيديوهات العمودية (Shorts) تُسمّى وتُختار بدقتها الصغرى (1080×1920 = 1080p).
+- **قوائم التشغيل** — القائمة كاملة، أو الفيديو الحالي فقط، أو عناصر مختارة (أول 100 عنصر للاختيار)؛ مع مجلد مستقل لكل قائمة إن أردت.
+- **استخراج الصوت** — MP3 أو M4A أو Opus أو FLAC أو WAV أو أفضل صوت متاح، مع جودة من 0 إلى 10.
+- **إضافات وقت الحاجة** — الترجمات (يدوية أو تلقائية، مدمجة أو منفصلة)، الصورة المصغّرة، البيانات الوصفية، الفصول، SponsorBlock، مقاطع محددة من الفيديو، حد السرعة، وسيط، وملف `cookies.txt`.
+- **طابور تنزيل حقيقي** — من 1 إلى 3 تنزيلات متوازية، إيقاف مؤقت واستئناف، إعادة محاولة، سجل حيّ لكل مهمة، فتح ومشاركة الملفات، وإشعار مستمر يعمل في الخلفية أثناء استخدامك تطبيقات أخرى.
+- **اختيار الصيغة والخيارات** — إعدادات جاهزة (الأفضل، 1080p، 720p، 480p، MP3، M4A)، ورقة تنسيقات يدوية، تعبير تنسيق مخصص، حاوية وإعادة ترميز، ومحرّر قالب أسماء الملفات بالبلوكات.
+- **عربي أولاً** — واجهة عربية كاملة باتجاه RTL، مع الإنجليزية كخيار، وسمتان فاتحة وداكنة بروح «ورق وحبر»، وخطّا Alexandria وIBM Plex Sans Arabic.
+- **محرك يحدّث نفسه** — إصدار yt-dlp **2026.12.12** مضمّن داخل التطبيق ليعمل من أول تشغيل بلا إنترنت. التحديث التلقائي (مفعّل افتراضيًا) يجلب أحدث إصدار مستقر مرة يوميًا عند فتح التطبيق؛ والتحديث اليدوي (مستقر/ليلي/رئيسي) يستعيد النسخة السابقة تلقائيًا إن تعذّر تشغيل الجديد.
 
-| Your phone | APK |
+## لقطات الشاشة
+
+مُلتقطة من هاتف TECNO KM6 (أندرويد 15، 1080×2400) مع تنزيلات حقيقية لمقاطع قصيرة من القرآن الكريم بصوت **عثمان مشعل الحداد**.
+
+| الرئيسية (عربي) | التحليل | التنسيقات |
+|:---:|:---:|:---:|
+| ![الرئيسية](docs/screenshots/home-ar.png) | ![التحليل](docs/screenshots/analyze-ar.png) | ![التنسيقات](docs/screenshots/formats-ar.png) |
+
+| الخيارات | التنزيلات | المحرك والتحديث التلقائي |
+|:---:|:---:|:---:|
+| ![الخيارات](docs/screenshots/options-ar.png) | ![التنزيلات](docs/screenshots/downloads-ar.png) | ![المحرك](docs/screenshots/engine-ar.png) |
+
+| الإعدادات (عربي) | الرئيسية (داكن) |
+|:---:|:---:|
+| ![الإعدادات](docs/screenshots/settings-ar.png) | ![الرئيسية داكن](docs/screenshots/home-ar-dark.png) |
+
+| الرئيسية (English) | الإعدادات (English) |
+|:---:|:---:|
+| ![الرئيسية إنجليزي](docs/screenshots/home-en.png) | ![الإعدادات إنجليزي](docs/screenshots/settings-en.png) |
+
+---
+
+## التثبيت والتنزيل
+
+نزّل ملف APK المناسب لهاتفك من **[صفحة الإصدارات](https://github.com/Saqr-Sayed/nazzil/releases)**.
+
+| هاتفك | ملف APK |
 |---|---|
-| Most modern Android phones | `Nazzil-<version>-arm64-v8a.apk` |
-| Older 32-bit phones (e.g. Galaxy A13 4G) | `Nazzil-<version>-armeabi-v7a.apk` |
-| Emulators / x86 devices | `Nazzil-<version>-x86_64.apk` or `Nazzil-<version>-x86.apk` |
+| معظم هواتف أندرويد الحديثة | `Nazzil-<version>-arm64-v8a.apk` |
+| هواتف أقدم 32-بت (مثل Galaxy A13 4G) | `Nazzil-<version>-armeabi-v7a.apk` |
+| المحاكيات وأجهزة x86 | `Nazzil-<version>-x86_64.apk` أو `Nazzil-<version>-x86.apk` |
 
-- **Android 8.0+ (API 26)** and roughly 300 MB of free storage for the app plus its extracted engine.
-- The APKs and the Android App Bundle (`Nazzil-<version>-release.aab`) on the Releases page are **signed with the project's release (upload) key** and are ready to install; the `.aab` is ready to upload to Google Play. (Earlier 1.2.0 testing APKs signed with the debug key are being replaced — if you installed one, uninstall it once before installing the release-signed APK, since the signatures differ.)
+- يتطلب **أندرويد 8.0 فأحدث (API 26)**، ومساحة فارغة تقارب 300 ميغابايت للتطبيق مع محركه المستخرج.
+- ملفات APK وملف حزمة أندرويد `Nazzil-<version>-release.aab` في صفحة الإصدارات **موقّعة بمفتاح إصدار المشروع (upload key)** وجاهزة للتثبيت، والملف `.aab` جاهز للرفع إلى Google Play. (نسخ 1.2.0 التجريبية السابقة الموقّعة بمفتاح debug تُستبدل — إن ثبّتّ إحداها فأزلها مرة واحدة قبل تثبيت النسخة الموقّعة بمفتاح الإصدار لاختلاف التوقيع.)
 
-### Build from source
+### البناء من المصدر
 
-You need JDK 17 and Android SDK 36.
+تحتاج JDK 17 وAndroid SDK 36.
 
 ```bash
 git clone https://github.com/Saqr-Sayed/nazzil.git
 cd nazzil
 echo "sdk.dir=$HOME/Android/Sdk" > local.properties
-./gradlew :app:testDebugUnitTest      # 168 unit tests
-./gradlew :app:assembleDebug          # debug APKs, split per ABI
-./gradlew :app:assembleRelease        # per-ABI release APKs (R8 + resource shrinking)
-./gradlew :app:bundleRelease -PbundleBuild   # Play-ready AAB (all ABIs)
+./gradlew :app:testDebugUnitTest      # 168 اختبار وحدة
+./gradlew :app:assembleDebug          # نسخ debug مقسّمة حسب المعمارية
+./gradlew :app:assembleRelease        # APKs release لكل معمارية (R8 + تقليص الموارد)
+./gradlew :app:bundleRelease -PbundleBuild   # حزمة AAB جاهزة لمتجر Play (كل المعماريات)
 ```
 
-Release builds are signed automatically when `keystore.properties` exists in the repository root (kept out of Git). Without it, release outputs stay unsigned for you to sign with your own key.
+تُوقَّع نسخ الإصدار تلقائياً عند وجود `keystore.properties` في جذر المستودع (وهو مستثنى من Git)؛ وبدونه تبقى النواتج غير موقّعة لتوقيعها بمفتاحك.
 
-Outputs land in `app/build/outputs/apk/debug/` and `app/build/outputs/apk/release/`.
+تجد النواتج في `app/build/outputs/apk/debug/` و`app/build/outputs/apk/release/`.
 
 ---
 
-## How it is built
+## كيف بُني؟
 
-- **Kotlin**, **Jetpack Compose** (Material 3), Coroutines, kotlinx.serialization, Coil.
-- **[youtubedl-android 0.18.1](https://github.com/yausername/youtubedl-android)** supplies the engine: Python 3.12, FFmpeg and QuickJS, with FFmpeg doing merging, audio extraction, subtitles and embedding.
-- **No backend.** SQLite stores the task list, SharedPreferences store settings, cookies live in the app-private `noBackupFilesDir`, and finished files go to `Download/<your folder>`.
-- The app icon is a tilted cream card holding a terracotta «ن» and a saffron dot on a warm terracotta tile — drawn as adaptive vector layers with a monochrome layer for Android 13+ themed icons.
+- **Kotlin** و**Jetpack Compose** (Material 3) وCoroutines وkotlinx.serialization وCoil.
+- **[youtubedl-android 0.18.1](https://github.com/yausername/youtubedl-android)** يوفّر المحرك: Python 3.12 وFFmpeg وQuickJS، ويتولّى FFmpeg الدمج واستخراج الصوت والترجمات والتضمين.
+- **بلا خادم خلفي.** SQLite يحفظ المهام، وSharedPreferences تحفظ الإعدادات، والكوكيز في `noBackupFilesDir` الخاصة بالتطبيق، والملفات النهائية في `Download/<مجلدك>`.
+- أيقونة التطبيق بطاقة حليبية مائلة بداخلها «ن» طينية وكرة زعفرانية على خلفية طينية دافئة — طبقات متجهة تكيّفية مع نسخة أحادية اللون لأيقونات أندرويد 13+.
 
-## Privacy & permissions
+## الخصوصية والأذونات
 
-- Works entirely on your device. No analytics, no accounts, no tracking.
-- Network access is only used for the site you ask yt-dlp to download from and for optional yt-dlp engine updates from GitHub.
-- `allowBackup="false"`, cleartext HTTP is blocked, and the FileProvider is limited to the public `Download/` folder.
-- Notifications (Android 13+) and storage on Android 8–9 are optional permissions; downloads work without notifications.
+- يعمل التطبيق بالكامل على جهازك؛ بلا تحليلات ولا حسابات ولا تتبّع.
+- الاتصال بالإنترنت يُستخدم فقط للموقع الذي تطلب تنزيله، ولتحديث محرك yt-dlp من GitHub عند تفعيله.
+- `allowBackup="false"`، وHTTP الصريح محظور، وFileProvider مقتصر على مجلد `Download/` العام.
+- الإشعارات (أندرويد 13+) والتخزين (أندرويد 8–9) أذونات اختيارية؛ التنزيل يعمل دون إشعارات.
 
-## Credits & license
+## الشكر والترخيص
 
-Nazzil is **free software under GPL-3.0** (see [LICENSE](LICENSE)). Built by **Sayed Saqr & Mohammed Elbringy** (السيد صقر ومحمد البرنجي). Privacy policy: [PRIVACY.md](PRIVACY.md).
+«نَزِّل» **برنامج حر تحت رخصة GPL-3.0** (انظر [LICENSE](LICENSE)). من تطوير **السيد صقر ومحمد البرنجي** (Sayed Saqr & Mohammed Elbringy). سياسة الخصوصية: [PRIVACY.md](PRIVACY.md).
 
-Powered by [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense), [youtubedl-android](https://github.com/yausername/youtubedl-android) and FFmpeg (GPL-3.0), Python (PSF-2.0), plus the Alexandria and IBM Plex Sans Arabic fonts (SIL OFL 1.1). Full third-party notices live in [NOTICE](NOTICE) and inside the app under `assets/licenses/`.
+يعمل بفضل [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense) و[youtubedl-android](https://github.com/yausername/youtubedl-android) وFFmpeg (GPL-3.0) وPython (PSF-2.0)، وخطّي Alexandria وIBM Plex Sans Arabic (SIL OFL 1.1). إشعارات الطرف الثالث الكاملة في [NOTICE](NOTICE) وداخل التطبيق في `assets/licenses/`.
 
-Nazzil is an independent project — not affiliated with, endorsed by, or sponsored by YouTube, Google, or any other platform. Please download only content you have the right to download and respect each platform's terms.
+«نَزِّل» مشروع مستقل، غير تابع لـ YouTube أو Google أو أي منصة أخرى. نزّل فقط المحتوى الذي تملك حق تنزيله، واحترم حقوق النشر وشروط استخدام كل منصة.
