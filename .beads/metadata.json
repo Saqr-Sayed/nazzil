@@ -1,7 +1,0 @@
-{
-  "database": "dolt",
-  "backend": "dolt",
-  "dolt_mode": "embedded",
-  "dolt_database": "nazzil",
-  "project_id": "4d1340de-3f4c-43f7-8980-1e1d96e604ec"
-}

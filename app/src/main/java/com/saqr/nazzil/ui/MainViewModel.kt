@@ -136,14 +136,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var analysisJob: Job? = null
     private var enqueueJob: Job? = null
 
-    init {
-        // Process-death recovery: queued tasks left in SQLite must resume when the app is opened again.
-        if (container.taskStore.snapshot().any { it.status == TaskStatus.QUEUED }) {
-            runCatching { DownloadService.start(getApplication()) }
-        }
-        viewModelScope.launch { maybeAutoUpdateEngine() }
-    }
-
     val tasks: StateFlow<List<DownloadTask>> = container.taskStore.tasks
 
     val settings: StateFlow<AppSettings> = container.settings.settings
@@ -174,6 +166,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 .take(3)
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    // Must stay after every property initializer: Main.immediate can run the launched body inside init.
+    init {
+        // Process-death recovery: queued tasks left in SQLite must resume when the app is opened again.
+        if (container.taskStore.snapshot().any { it.status == TaskStatus.QUEUED }) {
+            runCatching { DownloadService.start(getApplication()) }
+        }
+        viewModelScope.launch { maybeAutoUpdateEngine() }
+    }
 
     fun onUrlChange(value: String) {
         _homeUrl.value = value.take(MAX_URL_INPUT)
