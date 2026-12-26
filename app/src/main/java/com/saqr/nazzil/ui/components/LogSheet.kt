@@ -16,9 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -48,6 +45,7 @@ import com.saqr.nazzil.R
 import com.saqr.nazzil.data.DownloadTask
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import com.saqr.nazzil.ui.icons.Icons
 
 /** Logs are capped at 200k chars; the sheet renders the tail to keep text layout cheap. */
 private const val LOG_DISPLAY_LIMIT = 20_000

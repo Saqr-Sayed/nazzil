@@ -19,13 +19,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowDownward
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.DownloadDone
-import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -61,6 +54,7 @@ import com.saqr.nazzil.ui.components.LogSheet
 import com.saqr.nazzil.ui.components.TaskCard
 import com.saqr.nazzil.ui.theme.LocalNazzilColors
 import kotlinx.coroutines.flow.Flow
+import com.saqr.nazzil.ui.icons.Icons
 
 @Composable
 fun DownloadsScreen(

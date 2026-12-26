@@ -25,16 +25,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.Subtitles
-import androidx.compose.material.icons.rounded.ContentPaste
-import androidx.compose.material.icons.rounded.DownloadDone
-import androidx.compose.material.icons.rounded.HighQuality
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -74,6 +64,7 @@ import com.saqr.nazzil.ui.util.formatEta
 import com.saqr.nazzil.ui.util.formatPercent
 import com.saqr.nazzil.ui.util.formatSpeed
 import com.saqr.nazzil.ui.util.ltrIsolated
+import com.saqr.nazzil.ui.icons.Icons
 
 @Composable
 fun HomeScreen(

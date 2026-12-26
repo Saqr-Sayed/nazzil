@@ -15,14 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,6 +38,7 @@ import com.saqr.nazzil.engine.DownloadArgsBuilder
 import com.saqr.nazzil.engine.OutputTemplate
 import com.saqr.nazzil.engine.TemplateField
 import com.saqr.nazzil.ui.theme.LocalNazzilColors
+import com.saqr.nazzil.ui.icons.Icons
 
 /**
  * Builds the yt-dlp filename template from readable, reorderable blocks instead of raw syntax.

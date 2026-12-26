@@ -9,13 +9,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.saqr.nazzil.R
 import com.saqr.nazzil.ui.Tab
 import com.saqr.nazzil.ui.theme.LocalNazzilColors
+import com.saqr.nazzil.ui.icons.Icons
 
 @Composable
 fun NazzilBottomBar(

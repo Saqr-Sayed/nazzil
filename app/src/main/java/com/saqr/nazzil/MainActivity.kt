@@ -4,10 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.saqr.nazzil.data.SettingsRepository
@@ -18,7 +18,7 @@ import com.saqr.nazzil.ui.Tab
 import com.saqr.nazzil.ui.theme.NazzilTheme
 import java.util.Locale
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
     private val container: AppContainer
         get() = (application as NazzilApp).container

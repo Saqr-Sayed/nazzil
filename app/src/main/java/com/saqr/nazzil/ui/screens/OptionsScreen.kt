@@ -19,15 +19,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.FastForward
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.PlaylistPlay
-import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -65,6 +56,7 @@ import com.saqr.nazzil.ui.components.OptionTextField
 import com.saqr.nazzil.ui.components.SwitchOption
 import com.saqr.nazzil.ui.theme.LocalNazzilColors
 import kotlin.math.roundToInt
+import com.saqr.nazzil.ui.icons.Icons
 
 private val sponsorCategoryKeys = listOf(
     "sponsor",
