@@ -48,13 +48,13 @@
 - Produces: `TaskTransitions.afterResult(current, success)`: النجاح يتجاوز PAUSED → COMPLETED؛ الفشل مع PAUSED يبقى PAUSED.
 - Produces: `TaskStore.updateProgress` تمرّر `speed`/`eta` كما هي (null يمسح القيمة القديمة).
 
-- [ ] Step 1: اختبار فاشل لـ `DbResults`: `inserted(-1L)` و`updated(0)` يرميان `SQLiteException`، و`inserted(1L)`/`updated(1)` يمران.
-- [ ] Step 2: تشغيل `./gradlew :app:testDebugUnitTest --tests "*DbResultsTest*"` → يفشل لعدم وجود `DbResults`.
-- [ ] Step 3: تنفيذ `DbResults` واستخدامه في `AppDatabase.insert` (`val id = ...; DbResults.inserted(id)`) و`updateFull` (`DbResults.updated(rows)`). إبقاء `delete`/`updateProgressRow`/`updateLog` متسامحة (0 صفوف مقبول).
-- [ ] Step 4: تعديل `TaskTransitions.afterResult`: `COMPLETED` أولاً، ثم `success -> COMPLETED`، ثم PAUSED للفشل فقط. تحديث `TaskTransitionsTest`: اختبار PAUSED+success يصبح COMPLETED، وإضافة اختبار أن PAUSED+فشل يبقى PAUSED.
-- [ ] Step 5: `TaskStore.updateProgress`: `speedBytesPerSec = speed`, `etaSeconds = eta`؛ اختبار جديد في `TaskStoreFailureTest` (أو ملف اختبار TaskStore) أن تمرير `speed=null` يمسح السرعة القديمة.
-- [ ] Step 6: `SettingsRepository.saveCookies`: استبدال الحذف+`renameTo` بـ `Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)` مع رجوع إلى `REPLACE_EXISTING` فقط عند `AtomicMoveNotSupportedException`؛ عند الفشل يبقى الملف القديم.
-- [ ] Step 7: تشغيل `./gradlew :app:testDebugUnitTest --console=plain` → كل الاختبارات خضراء ثم commit.
+- [x] Step 1: اختبار فاشل لـ `DbResults`: `inserted(-1L)` و`updated(0)` يرميان `SQLiteException`، و`inserted(1L)`/`updated(1)` يمران.
+- [x] Step 2: تشغيل `./gradlew :app:testDebugUnitTest --tests "*DbResultsTest*"` → يفشل لعدم وجود `DbResults`.
+- [x] Step 3: تنفيذ `DbResults` واستخدامه في `AppDatabase.insert` (`val id = ...; DbResults.inserted(id)`) و`updateFull` (`DbResults.updated(rows)`). إبقاء `delete`/`updateProgressRow`/`updateLog` متسامحة (0 صفوف مقبول).
+- [x] Step 4: تعديل `TaskTransitions.afterResult`: `COMPLETED` أولاً، ثم `success -> COMPLETED`، ثم PAUSED للفشل فقط. تحديث `TaskTransitionsTest`: اختبار PAUSED+success يصبح COMPLETED، وإضافة اختبار أن PAUSED+فشل يبقى PAUSED.
+- [x] Step 5: `TaskStore.updateProgress`: `speedBytesPerSec = speed`, `etaSeconds = eta`؛ اختبار جديد في `TaskStoreFailureTest` (أو ملف اختبار TaskStore) أن تمرير `speed=null` يمسح السرعة القديمة.
+- [x] Step 6: `SettingsRepository.saveCookies`: استبدال الحذف+`renameTo` بـ `Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)` مع رجوع إلى `REPLACE_EXISTING` فقط عند `AtomicMoveNotSupportedException`؛ عند الفشل يبقى الملف القديم.
+- [x] Step 7: تشغيل `./gradlew :app:testDebugUnitTest --console=plain` → كل الاختبارات خضراء ثم commit.
 
 ### Task 2: تحميل السجلات عند الطلب وتخفيف كتابة/قراءة SQLite (Should fix #5)
 
@@ -73,10 +73,10 @@
 - `TaskStore.mutateAndPersist`: إذا تغيّر `log` بين القديم والجديد يُنفّذ `db.updateLog` داخل نفس `submit`.
 - `MainViewModel.loadTaskLog(id)` يستدعي `taskStore.loadLog` من `viewModelScope`؛ `DownloadsScreen`: `LaunchedEffect(logTaskId) { logTaskId?.let(viewModel::loadTaskLog) }` (يمرر viewModel أو callback).
 
-- [ ] Step 1: اختبار فاشل في `TaskStoreFailureTest`: FakeDao `updateFull` لا يغيّر `log` (يحاكي schema الجديد)، `readAll` يعيد log=""، `readLog` يعيد السجل المخزّن؛ السيناريو: `create` + `markDownloading` + `setLog("A")` + إعادة إنشاء Store + `markPaused` → السجل في dao ما زال "A"؛ ثم `loadLog` يعيد "A" في الذاكرة.
-- [ ] Step 2: تشغيل الاختبار → يفشل.
-- [ ] Step 3: تنفيذ تغييرات `TaskDao`/`AppDatabase`/`TaskStore`/VM/UI.
-- [ ] Step 4: تشغيل كل اختبارات الوحدة → خضراء ثم commit.
+- [x] Step 1: اختبار فاشل في `TaskStoreFailureTest`: FakeDao `updateFull` لا يغيّر `log` (يحاكي schema الجديد)، `readAll` يعيد log=""، `readLog` يعيد السجل المخزّن؛ السيناريو: `create` + `markDownloading` + `setLog("A")` + إعادة إنشاء Store + `markPaused` → السجل في dao ما زال "A"؛ ثم `loadLog` يعيد "A" في الذاكرة.
+- [x] Step 2: تشغيل الاختبار → يفشل.
+- [x] Step 3: تنفيذ تغييرات `TaskDao`/`AppDatabase`/`TaskStore`/VM/UI.
+- [x] Step 4: تشغيل كل اختبارات الوحدة → خضراء ثم commit.
 
 ### Task 3: قفل المحرك + التحديث التلقائي (Must fix #2 + تعليق المستخدم)
 
@@ -95,10 +95,10 @@
 - `MainViewModel`: `fun setAutoUpdateEngine(enabled: Boolean)`؛ عند `init`: إن `AutoUpdatePolicy.shouldRun(...)` → `markAutoUpdateAttempt(now)` ثم `runUpdate("stable")`؛ إذا كانت هناك مهمة نشطة/منتظرة لا يُسجّل المحاولة (يحاول في الفتح التالي).
 - ملاحظة: التحديث التلقائي يستخدم قناة `stable` دائماً؛ القناة اليدوية تبقى للمستخدم.
 
-- [ ] Step 1: اختبار `AutoUpdatePolicy` (فاشل ثم ينفّذ): مفعّل + غير مشغول + أول مرة → true؛ خلال 24 ساعة → false؛ معطل → false؛ مشغول → false.
-- [ ] Step 2: تعديل `EngineManager` بالقفل وإزالة `unusedPrefs`/`version()` (وتعديل أي استدعاء اختبار إن وجد).
-- [ ] Step 3: إضافة الحقول والدوال في SettingsRepository + VM + UI + النصوص (عربي/إنجليزي).
-- [ ] Step 4: تشغيل اختبارات الوحدة → خضراء ثم commit.
+- [x] Step 1: اختبار `AutoUpdatePolicy` (فاشل ثم ينفّذ): مفعّل + غير مشغول + أول مرة → true؛ خلال 24 ساعة → false؛ معطل → false؛ مشغول → false.
+- [x] Step 2: تعديل `EngineManager` بالقفل وإزالة `unusedPrefs`/`version()` (وتعديل أي استدعاء اختبار إن وجد).
+- [x] Step 3: إضافة الحقول والدوال في SettingsRepository + VM + UI + النصوص (عربي/إنجليزي).
+- [x] Step 4: تشغيل اختبارات الوحدة → خضراء ثم commit.
 
 ### Task 4: إصلاح إعادة الترميز الصوتي ومحددات الدقة الرأسية (Must fix #3، #4)
 
@@ -115,11 +115,11 @@
 - `DownloadArgsBuilder`: في الوضع غير الصوتي وبدون تعبير/اختيار مخصص: `-S res,fps,vcodec:h264`؛ وإن وُجد `resolutionPreference` → `-S res:${N},fps,vcodec:h264`. لا `--recode-video` إن `audioMode`. `displayQuality` لا يضيف حاوية/ترميز في وضع الصوت.
 - OptionsScreen: `if (!audioMode)` حول صفَّي الحاوية وإعادة الترميز (استخدام `DownloadOptions.audioMode` الموحّد).
 
-- [ ] Step 1: تحديث/إضافة اختبارات فاشلة: (أ) `extractAudio=true, recode=WEBM` → لا `--recode-video`؛ (ب) presetTest يتوقع `-S res:1080,fps,vcodec:h264` مع `-f bestvideo*+bestaudio/best`؛ (ج) `displayQuality` لوضع الصوت = `"MP3 · Best"` بلا MP4/WEBM.
-- [ ] Step 2: تشغيل الاختبارات → تفشل.
-- [ ] Step 3: تنفيذ التعديلات.
-- [ ] Step 4: تشغيل كل اختبارات الوحدة + تحقق خارجي بـ yt-dlp المضمّن (`/tmp/opencode/apkx/res/Nc --load-info-json /tmp/opencode/portrait-info.json -f "bestvideo*+bestaudio/best" -S "res:1080,fps,vcodec:h264" --simulate --print "%(format_id)s %(width)sx%(height)s"`) → يجب أن يطبع `137+140 1080x1920`.
-- [ ] Step 5: commit.
+- [x] Step 1: تحديث/إضافة اختبارات فاشلة: (أ) `extractAudio=true, recode=WEBM` → لا `--recode-video`؛ (ب) presetTest يتوقع `-S res:1080,fps,vcodec:h264` مع `-f bestvideo*+bestaudio/best`؛ (ج) `displayQuality` لوضع الصوت = `"MP3 · Best"` بلا MP4/WEBM.
+- [x] Step 2: تشغيل الاختبارات → تفشل.
+- [x] Step 3: تنفيذ التعديلات.
+- [x] Step 4: تشغيل كل اختبارات الوحدة + تحقق خارجي بـ yt-dlp المضمّن (`/tmp/opencode/apkx/res/Nc --load-info-json /tmp/opencode/portrait-info.json -f "bestvideo*+bestaudio/best" -S "res:1080,fps,vcodec:h264" --simulate --print "%(format_id)s %(width)sx%(height)s"`) → يجب أن يطبع `137+140 1080x1920`.
+- [x] Step 5: commit.
 
 ### Task 5: إصلاحات واجهة صغيرة (Nice #10–#13)
 
@@ -129,11 +129,11 @@
 - Modify: `app/src/main/java/com/saqr/nazzil/ui/screens/SettingsScreen.kt` (تمرير القيمة المقتطعة)
 - Test: أي اختبار موجود لـ OutputTemplate/TemplateBlock يلزم
 
-- [ ] Step 1: تعديل `enqueueAndStart`: عند فشل `create` → `withContext(Dispatchers.IO) { runCatching { File(container.tempDir, taskId).deleteRecursively() } }` قبل الرسالة.
-- [ ] Step 2: تعديل `deleteFile`: بعد نجاح الحذف `MediaScannerConnection.scanFile(getApplication(), arrayOf(file.absolutePath), null, null)`.
-- [ ] Step 3: TemplateBlockEditor: `canRemove = !isExt && nonExtCount > 1` (أو إخفاء زر الحذف) وتمريره لـ BlockCard.
-- [ ] Step 4: SettingsScreen: `onSetOutputFolder(value.take(64))` و`onSetDefaultTemplate(value.take(256))`.
-- [ ] Step 5: تشغيل الاختبارات ثم commit.
+- [x] Step 1: تعديل `enqueueAndStart`: عند فشل `create` → `withContext(Dispatchers.IO) { runCatching { File(container.tempDir, taskId).deleteRecursively() } }` قبل الرسالة.
+- [x] Step 2: تعديل `deleteFile`: بعد نجاح الحذف `MediaScannerConnection.scanFile(getApplication(), arrayOf(file.absolutePath), null, null)`.
+- [x] Step 3: TemplateBlockEditor: `canRemove = !isExt && nonExtCount > 1` (أو إخفاء زر الحذف) وتمريره لـ BlockCard.
+- [x] Step 4: SettingsScreen: `onSetOutputFolder(value.take(64))` و`onSetDefaultTemplate(value.take(256))`.
+- [x] Step 5: تشغيل الاختبارات ثم commit.
 
 ### Task 6: إزالة aria2c بالكامل (الحجم — الخيار 5)
 
@@ -147,9 +147,9 @@
 - Delete: `app/src/main/assets/licenses/ARIA2-NOTICE.txt` (وتحديث `NOTICE` و`README.md` لاحقاً في Task 8/9)
 - Test: `DownloadArgsBuilderTest.kt` (حذف اختبار `--downloader libaria2c.so`؛ إضافة اختبار أن args لا تحتوي `--downloader`)
 
-- [ ] Step 1: حذف التبعية والخيارات والكود والنصوص والاختبارات المرتبطة.
-- [ ] Step 2: تشغيل كل اختبارات الوحدة → خضراء (مع تعديل الاختبارات المتوقعة).
-- [ ] Step 3: commit.
+- [x] Step 1: حذف التبعية والخيارات والكود والنصوص والاختبارات المرتبطة.
+- [x] Step 2: تشغيل كل اختبارات الوحدة → خضراء (مع تعديل الاختبارات المتوقعة).
+- [x] Step 3: commit.
 
 ### Task 7: استبدال material-icons-extended بأيقونات محلية + تنظيف التبعيات (الحجم — الخيار 2)
 
@@ -161,10 +161,10 @@
 
 **التنفيذ:** سكربت Python في `/tmp/opencode` يجلب `https://fonts.gstatic.com/s/i/materialiconsround/<snake>/v6/24px.svg` (وoutlined للثلاثة) ويولّد `ImageVector` عبر `ImageVector.Builder(name=..., defaultWidth=24.dp, defaultHeight=24.dp, viewportWidth=24f, viewportHeight=24f, autoMirror=...)` + `addPath(PathParser().parsePathString(d).toNodes(), fill = SolidColor(Color.Black))`.
 
-- [ ] Step 1: توليد `NzIcons.kt` والتأكد من نجاح تحميل كل الأيقونات (63/63).
-- [ ] Step 2: استبدال الاستيرادات/الإشارات آلياً (إبقاء الاسم المحلي `Icons` لتقليل التعديل).
-- [ ] Step 3: حذف التبعيات غير المستخدمة وتعديل MainActivity/themes.
-- [ ] Step 4: `./gradlew :app:testDebugUnitTest :app:assembleDebug --console=plain` → نجاح، ثم commit.
+- [x] Step 1: توليد `NzIcons.kt` والتأكد من نجاح تحميل كل الأيقونات (63/63).
+- [x] Step 2: استبدال الاستيرادات/الإشارات آلياً (إبقاء الاسم المحلي `Icons` لتقليل التعديل).
+- [x] Step 3: حذف التبعيات غير المستخدمة وتعديل MainActivity/themes.
+- [x] Step 4: `./gradlew :app:testDebugUnitTest :app:assembleDebug --console=plain` → نجاح، ثم commit.
 
 ### Task 8: تنظيف الكود الميت والتوثيق (Lean #14–#16)
 
@@ -173,8 +173,8 @@
 - Modify: `MediaInfo.kt` (حذف `isPlaylistUrl` + إضافة `val DownloadOptions.audioMode: Boolean`)، `DownloadArgsBuilder.kt`/`QualityText.kt`/`OptionsScreen.kt` (استخدام `audioMode` الموحد)، `MainViewModel.kt` (حذف إسنادات isPlaylistUrl/إضافة loadTaskLog من Task 2)، `TaskStore.kt` (حذف `markProcessing`)، `DownloadArgsBuilderTest.kt` (حذف isPlaylistUrl)، `strings.xml`/`values-ar/strings.xml` (حذف 7 نصوص غير مستخدمة)، README (تصحيح 158 اختباراً، الفرع master، وصف الشعار الجديد، إزالة aria2c، توثيق التحديث التلقائي/R8/الحجم الجديد، الإصدار 1.1.0)، NOTICE (إزالة ذكر ترخيص aria2c إن وُجد)، `build.gradle.kts` (versionCode 2/versionName 1.1.0).
 - Test: تشغيل كل الاختبارات.
 
-- [ ] Step 1: تنفيذ الحذف/التوحيد وتحديث الاختبارات والنصوص.
-- [ ] Step 2: تشغيل الاختبارات → خضراء ثم commit.
+- [x] Step 1: تنفيذ الحذف/التوحيد وتحديث الاختبارات والنصوص.
+- [x] Step 2: تشغيل الاختبارات → خضراء ثم commit.
 
 ### Task 9: تفعيل R8 + shrinkResources وقياس الحجم (الحجم — الخيار 1)
 
@@ -183,17 +183,17 @@
 - Modify: `app/proguard-rules.pro` (تحديث التعليق؛ قواعد: `-keep class com.yausername.** { *; }`، `-keep class com.fasterxml.jackson.** { *; }`، `-keepattributes *Annotation*`/`Signature` إن لزم، قواعد kotlinx.serialization من المكتبة؛ إضافة `-dontwarn` لما يلزم بعد قراءة تحذيرات R8)
 - Test: بناء فعلي + اختبار جهاز.
 
-- [ ] Step 1: تشغيل `./gradlew :app:assembleRelease --console=plain` (بدون توقيع → unsigned APKs)؛ إصلاح قواعد keep عند أي خطأ R8/تشغيل.
-- [ ] Step 2: مقارنة أحجام APK مع 74.13MB (arm64) وتوثيق الأرقام.
-- [ ] Step 3: توقيع النسخ الأربع بمفتاح debug عبر `apksigner` وتسميتها `app-<abi>-release-debug-signed.apk` والتحقق بـ `apksigner verify --verbose`.
-- [ ] Step 4: تثبيت arm64 على الهاتف (TECNO KM6 عبر adb اللاسلكي إن متاح) وتشغيل فحص دخان: فتح التطبيق، ظهور شارة المحرك Ready، فتح الإعدادات (مفتاح التحديث التلقائي)، محاولة تحليل رابط يوتيوب/تنزيل قصير للتحقق من عمل serialization وyt-dlp بعد R8. نسخ APK-ات (arm64 + v7a) إلى `/sdcard/Download/` بأسماء `Nazzil-1.1.0-...`.
-- [ ] Step 5: commit.
+- [x] Step 1: تشغيل `./gradlew :app:assembleRelease --console=plain` (بدون توقيع → unsigned APKs)؛ إصلاح قواعد keep عند أي خطأ R8/تشغيل.
+- [x] Step 2: مقارنة أحجام APK مع 74.13MB (arm64) وتوثيق الأرقام.
+- [x] Step 3: توقيع النسخ الأربع بمفتاح debug عبر `apksigner` وتسميتها `app-<abi>-release-debug-signed.apk` والتحقق بـ `apksigner verify --verbose`.
+- [x] Step 4: تثبيت arm64 على الهاتف (TECNO KM6 عبر adb اللاسلكي إن متاح) وتشغيل فحص دخان: فتح التطبيق، ظهور شارة المحرك Ready، فتح الإعدادات (مفتاح التحديث التلقائي)، محاولة تحليل رابط يوتيوب/تنزيل قصير للتحقق من عمل serialization وyt-dlp بعد R8. نسخ APK-ات (arm64 + v7a) إلى `/sdcard/Download/` بأسماء `Nazzil-1.1.0-...`.
+- [x] Step 5: commit.
 
 ### Task 10: التحقق النهائي والتسليم
 
-- [ ] `./gradlew :app:testDebugUnitTest :app:assembleDebug --console=plain` أخضر.
-- [ ] مراجعة `git status` نظيف وتحديث README بأحجام APK النهائية وأسماء الملفات وتفاصيل 1.1.0.
-- [ ] تقرير نهائي بالعربية: ما أُصلح، نتائج القياس قبل/بعد، ما ثُبّت على الهاتف، وما لم يُفحص/المخاطر (سطرا ponytail).
+- [x] `./gradlew :app:testDebugUnitTest :app:assembleDebug --console=plain` أخضر.
+- [x] مراجعة `git status` نظيف وتحديث README بأحجام APK النهائية وأسماء الملفات وتفاصيل 1.1.0.
+- [x] تقرير نهائي بالعربية: ما أُصلح، نتائج القياس قبل/بعد، ما ثُبّت على الهاتف، وما لم يُفحص/المخاطر (سطرا ponytail).
 
 ## Self-Review
 - تغطية التقرير: Must #1 Task1، #2 Task3، #3/#4 Task4؛ Should #5 Task2، #6/#7/#8 Task1، #9 اختبارات ضمن المهام 1/3/4؛ Nice #10–#13 Task5، #14 Task6، #15 Task8+7، #16 Task8؛ اختيارات الحجم 1→Task9، 2→Task7، 5→Task6؛ تعليق التحديث التلقائي→Task3؛ «افحصهم»→تم فحص HomeScreen 301–570، Thumbnail، Background، QualityBadge، Theme، Brand، BottomBar، Common، OptionsComponents، themes.xml، الاختبارات المرتبطة (لا أخطاء جديدة تذكر؛ أُدرجت ملاحظات صغيرة ضمن المهام).
