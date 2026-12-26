@@ -99,6 +99,20 @@ class TaskStoreFailureTest {
     }
 
     @Test
+    fun missingSpeedAndEtaClearPreviousValues() = withStore(FakeTaskDao()) { store, _ ->
+        store.create(task("a"))
+        store.markDownloading("a")
+        store.updateProgress("a", 10f, 1024L, 30L, null, null)
+        assertEquals(1024L, store.get("a")!!.speedBytesPerSec)
+        assertEquals(30L, store.get("a")!!.etaSeconds)
+
+        store.updateProgress("a", 11f, null, null, null, null)
+
+        assertNull(store.get("a")!!.speedBytesPerSec)
+        assertNull(store.get("a")!!.etaSeconds)
+    }
+
+    @Test
     fun pauseAndDeleteFailuresKeepMemoryInSyncWithDisk() = withStore(FakeTaskDao()) { store, dao ->
         store.create(task("a"))
         store.markDownloading("a")

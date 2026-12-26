@@ -81,11 +81,13 @@ class AppDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, D
     }
 
     override fun insert(task: DownloadTask) {
-        writableDatabase.insertWithOnConflict(TABLE, null, task.toValues(), SQLiteDatabase.CONFLICT_REPLACE)
+        val rowId = writableDatabase.insertWithOnConflict(TABLE, null, task.toValues(), SQLiteDatabase.CONFLICT_REPLACE)
+        DbResults.inserted(rowId)
     }
 
     override fun updateFull(task: DownloadTask) {
-        writableDatabase.update(TABLE, task.toValues(), "id = ?", arrayOf(task.id))
+        val rows = writableDatabase.update(TABLE, task.toValues(), "id = ?", arrayOf(task.id))
+        DbResults.updated(rows)
     }
 
     override fun updateProgressRow(
@@ -161,5 +163,16 @@ class AppDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, D
         private const val DB_NAME = "nazzil.db"
         private const val DB_VERSION = 1
         private const val TABLE = "tasks"
+    }
+}
+
+/** SQLite reports some write failures through return values instead of throwing; surface them to TaskStore. */
+internal object DbResults {
+    fun inserted(rowId: Long) {
+        check(rowId != -1L) { "SQLite insert failed" }
+    }
+
+    fun updated(rows: Int) {
+        check(rows > 0) { "SQLite update matched no rows" }
     }
 }

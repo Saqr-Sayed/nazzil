@@ -7,6 +7,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 enum class AppTheme { SYSTEM, LIGHT, DARK }
 
@@ -101,10 +104,13 @@ class SettingsRepository(context: Context) {
             tmp.delete()
             error("cookies file is empty")
         }
-        if (target.exists()) target.delete()
-        if (!tmp.renameTo(target)) {
+        try {
+            Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+        } catch (_: AtomicMoveNotSupportedException) {
+            Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        } catch (e: Exception) {
             tmp.delete()
-            error("could not store cookies file")
+            throw e
         }
         setCookiesName(displayName?.takeIf { it.isNotBlank() } ?: "cookies.txt")
     }

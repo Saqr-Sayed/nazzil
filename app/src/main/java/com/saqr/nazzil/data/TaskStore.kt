@@ -200,8 +200,9 @@ class TaskStore(private val db: TaskDao, scope: CoroutineScope) {
             if (t.status != TaskStatus.DOWNLOADING && t.status != TaskStatus.PROCESSING) return
             val updated = t.copy(
                 progress = progress.coerceIn(0f, 99.9f),
-                speedBytesPerSec = speed ?: t.speedBytesPerSec,
-                etaSeconds = eta ?: t.etaSeconds,
+                // A missing value means the current status line had no speed/ETA (stall or retry); never show stale numbers.
+                speedBytesPerSec = speed,
+                etaSeconds = eta,
                 itemIndex = itemIndex ?: t.itemIndex,
                 itemCount = itemCount ?: t.itemCount,
                 updatedAt = now,

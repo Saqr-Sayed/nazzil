@@ -34,9 +34,9 @@ class TaskTransitionsTest {
     }
 
     @Test
-    fun resultAfterPauseStaysPausedForSuccessAndFailure() {
+    fun completedResultWinsOverLatePauseButFailureKeepsPause() {
+        assertEquals(TaskStatus.COMPLETED, TaskTransitions.afterResult(TaskStatus.PAUSED, success = true))
         assertEquals(TaskStatus.PAUSED, TaskTransitions.afterResult(TaskStatus.PAUSED, success = false))
-        assertEquals(TaskStatus.PAUSED, TaskTransitions.afterResult(TaskStatus.PAUSED, success = true))
     }
 
     @Test

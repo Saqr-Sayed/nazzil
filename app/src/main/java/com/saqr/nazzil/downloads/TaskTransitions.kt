@@ -16,8 +16,10 @@ object TaskTransitions {
     }
 
     fun afterResult(current: TaskStatus, success: Boolean): TaskStatus = when {
-        current == TaskStatus.PAUSED || current == TaskStatus.COMPLETED -> current
+        current == TaskStatus.COMPLETED -> current
+        // A finished file wins over a pause that arrived too late.
         success -> TaskStatus.COMPLETED
+        current == TaskStatus.PAUSED -> current
         // A failure from an older attempt must not overwrite a task that was already re-queued for a new attempt.
         current == TaskStatus.QUEUED -> current
         else -> TaskStatus.FAILED
