@@ -10,3 +10,7 @@
 -dontwarn java.beans.ConstructorProperties
 -dontwarn java.beans.Transient
 -dontwarn org.w3c.dom.bootstrap.DOMImplementationRegistry
+
+# commons-compress builds its extra-field parsers via reflection while unzipping the Python payload.
+-keep class org.apache.commons.compress.archivers.zip.** { *; }
+-dontwarn org.tukaani.xz.**

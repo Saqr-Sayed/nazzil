@@ -20,7 +20,25 @@ No accounts, no ads, no telemetry. Just a quiet, warm interface on top of the fu
 - **Arabic first** — full RTL Arabic interface, English as an option, light/dark "paper & ink" themes, and Alexandria + IBM Plex Sans Arabic typography.
 - **Self-updating engine** — yt-dlp **2026.12.12** is bundled for offline first run. Auto-update (on by default) fetches the latest stable release once a day when the app opens; manual Stable/Nightly/Master updates roll back automatically if a new build fails to start.
 
-> **Screenshots are coming soon.** The README will get fresh phone captures of the Home, Analyze, Downloads and Settings screens once they are ready.
+## Screenshots
+
+Captured on a TECNO KM6 (Android 15, 1080×2400) with real short Quran recitations downloaded by **عثمان مشعل الحداد**.
+
+| Home (Arabic) | Analyze | Formats |
+|:---:|:---:|:---:|
+| ![Home](docs/screenshots/home-ar.png) | ![Analyze](docs/screenshots/analyze-ar.png) | ![Formats](docs/screenshots/formats-ar.png) |
+
+| Options | Downloads | Engine & auto-update |
+|:---:|:---:|:---:|
+| ![Options](docs/screenshots/options-ar.png) | ![Downloads](docs/screenshots/downloads-ar.png) | ![Engine](docs/screenshots/engine-ar.png) |
+
+| Settings (Arabic) | Home (Dark) |
+|:---:|:---:|
+| ![Settings](docs/screenshots/settings-ar.png) | ![Home dark](docs/screenshots/home-ar-dark.png) |
+
+| Home (English) | Settings (English) |
+|:---:|:---:|
+| ![Home English](docs/screenshots/home-en.png) | ![Settings English](docs/screenshots/settings-en.png) |
 
 ---
 
