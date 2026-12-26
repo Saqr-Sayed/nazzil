@@ -14,3 +14,11 @@ captures/
 .dolt/
 *.db
 .beads-credential-key
+
+# Local AI/agent tooling and notes
+.beads/
+.claude/
+.superpowers/
+AGENTS.md
+CLAUDE.md
+docs/superpowers/

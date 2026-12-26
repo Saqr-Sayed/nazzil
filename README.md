@@ -1,312 +1,77 @@
 # نَزِّل · Nazzil
 
-**واجهة أندرويد مبسّطة لمحرك yt-dlp، تعمل بالكامل على جهازك.**
+**English** · [العربية](README.ar.md)
 
-تطبيق أندرويد عربي هادئ لواجهة محرك **yt-dlp**: الصق الرابط، اختر الصيغة، ونزّل الفيديو أو الصوت أو قائمة التشغيل كاملة — بكل قوة yt-dlp، وبواجهة بسيطة تعمل بالكامل على جهازك.
+![Nazzil — a calm, Arabic-first Android front-end for yt-dlp](docs/brand/banner.png)
 
-- التطبيق: `com.saqr.nazzil` — الإصدار **1.2.0** (3)
-- المنصة: Android 8.0+ (minSdk 26)، مبني على Android 16 (compile/targetSdk 36)
-- التقنيات: Kotlin 2.2 · Jetpack Compose (Material 3) · Coroutines · kotlinx.serialization · Coil
-- المحرك: [youtubedl-android 0.18.1](https://github.com/yausername/youtubedl-android) (yt-dlp + Python 3.12 + FFmpeg + QuickJS) مع تحديث yt-dlp من الشبكة يدوياً أو تلقائياً بأحدث إصدار مستقر
-- الترخيص: GPL-3.0 — انظر [LICENSE](LICENSE) و[NOTICE](NOTICE)
+**Paste a link. Pick a quality. Nazzil downloads it — video, audio, or a whole playlist — right on your phone.**
+No accounts, no ads, no telemetry. Just a quiet, warm interface on top of the full power of [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 
 ---
 
-## اللقطات
+## What it does
 
-| الرئيسية (فاتح) | التحليل | التنسيقات |
-|:---:|:---:|:---:|
-| ![الرئيسية](docs/screenshots/01-home-ar-light.png) | ![التحليل](docs/screenshots/03-analyze-ar-light.png) | ![التنسيقات](docs/screenshots/04-formats-ar-light.png) |
+- **Video & audio from 1000+ sites** through yt-dlp — up to 4K, with vertical Shorts labelled and selected by their shorter side (1080×1920 counts as 1080p).
+- **Playlists** — the whole list, just the current video, or selected entries (first 100 shown for picking); optional one-folder-per-playlist.
+- **Audio extraction** — MP3, M4A, Opus, FLAC, WAV or best audio, with a 0–10 quality scale.
+- **Extras when you want them** — subtitles (manual or auto, embedded or separate), thumbnails, metadata, chapters, SponsorBlock, download sections, speed limit, proxy and `cookies.txt`.
+- **A real download queue** — 1–3 parallel downloads, pause & resume, retry, a live log per task, share/open finished files, and a foreground-service notification that keeps going while you use other apps.
+- **Format picker & options** — presets (Best, 1080p, 720p, 480p, MP3, M4A), a manual format sheet, custom format expressions, container/recode choice, and a block-based filename template editor.
+- **Arabic first** — full RTL Arabic interface, English as an option, light/dark "paper & ink" themes, and Alexandria + IBM Plex Sans Arabic typography.
+- **Self-updating engine** — yt-dlp **2026.12.12** is bundled for offline first run. Auto-update (on by default) fetches the latest stable release once a day when the app opens; manual Stable/Nightly/Master updates roll back automatically if a new build fails to start.
 
-| الرئيسية — آخر التنزيلات | الخيارات المتقدمة | التنزيلات |
-|:---:|:---:|:---:|
-| ![آخر التنزيلات](docs/screenshots/02-home-ar-light-recent.png) | ![الخيارات](docs/screenshots/05-options-ar-light.png) | ![التنزيلات](docs/screenshots/06-downloads-ar-light.png) |
-
-| الإعدادات | المحرك محدّث | الوضع الداكن |
-|:---:|:---:|:---:|
-| ![الإعدادات](docs/screenshots/07-settings-ar-light.png) | ![المحرك](docs/screenshots/08-engine-ar-light.png) | ![الرئيسية داكن](docs/screenshots/09-home-ar-dark.png) |
-
-| التنزيلات (داكن) | الإعدادات (داكن) | English (داكن) |
-|:---:|:---:|:---:|
-| ![التنزيلات داكن](docs/screenshots/10-downloads-ar-dark.png) | ![الإعدادات داكن](docs/screenshots/11-settings-ar-dark.png) | ![English](docs/screenshots/12-home-en-dark.png) |
-
-| أثناء التحليل | بعد تأخّر الاستجابة | أثناء التحليل (داكن) |
-|:---:|:---:|:---:|
-| ![أثناء التحليل](docs/screenshots/13-analyzing-ar-light.png) | ![انتظار طويل](docs/screenshots/14-analyzing-slow-ar-light.png) | ![أثناء التحليل داكن](docs/screenshots/15-analyzing-ar-dark.png) |
-
-> اللقطات من محاكي Pixel 7 (Android 15 / API 35) بعد تنزيلات حقيقية عبر yt-dlp 2026.12.12. اللقطات سُجّلت قبل الإصدار 1.2.0، لذا تُظهر الشعار القديم؛ كما أن اللقطات 05 و07 و08 و11 سُجّلت قبل 1.1.0 (قد تظهر خيار aria2c القديم وبطاقة تحديث المحرك دون مفتاح التحديث التلقائي).
+> **Screenshots are coming soon.** The README will get fresh phone captures of the Home, Analyze, Downloads and Settings screens once they are ready.
 
 ---
 
-## المزايا
+## Download
 
-### التحليل والاختيار
-- **تحليل فوري** لأي رابط يدعمه yt-dlp (أكثر من 1000 موقع): العنوان، المصغّرة، القناة، المدة، المشاهدات، تاريخ النشر، البث المباشر.
-- **قوائم التشغيل**: تحليل أول 100 عنصر، وثلاثة أنماط — القائمة كاملة، الفيديو الحالي فقط (لروابط `watch?v=…&list=…`)، أو عناصر محددة بعلامات اختيار.
-- **الصيغ**: «الأفضل»، 1080p، 720p، 480p، MP3، M4A، أو اختيار يدوي من قائمة التنسيقات (فيديو/صوت فقط) مع الدقة والترميز والحجم ومعرّف الصيغة. عند اختيار فيديو بلا صوت يُضاف أفضل مسار صوتي تلقائياً (`id+bestaudio/best`).
-- **تعبير تنسيق مخصص** (مثل `bestvideo[height<=1080]+bestaudio`) لمن يريد التحكم الكامل.
+Grab the APK for your phone from the **[Releases page](https://github.com/Saqr-Sayed/nazzil/releases)**.
 
-### الخيارات المتقدمة (6 مجموعات)
-| المجموعة | أهم الخيارات |
+| Your phone | APK |
 |---|---|
-| الصوت والصورة | حاوية الدمج (Auto/MP4/MKV/WEBM)، إعادة ترميز الفيديو، استخراج الصوت (MP3/M4A/OPUS/FLAC/WAV/الأفضل) وجودته 0–10، تعبير تنسيق مخصص |
-| الترجمة | كتابة الترجمة، الترجمة التلقائية، اللغات (افتراضياً `ar,en`)، الدمج مع الفيديو، التحويل (SRT/VTT/ASS/LRC) |
-| الصورة والبيانات | كتابة المصغّرة، دمج المصغّرة، دمج البيانات الوصفية، كتابة JSON، دمج/تقسيم الفصول |
-| SponsorBlock | إيقاف / تعليم / إزالة، مع 8 فئات (sponsor, selfpromo, interaction, intro, outro, music_offtopic, preview, filler) |
-| القائمة والملفات | مجلد لكل قائمة، عكس القائمة، أرشيف التنزيل (تخطي ما نُزّل سابقاً)، عدم الاستبدال، أسماء آمنة، قالب اسم الملف |
-| الشبكة والأداء | مقاطع محددة (`*00:00:10-00:00:30`)، حد الحجم، الأجزاء المتوازية، حد السرعة، المحاولات، وسيط HTTP/HTTPS/SOCKS، ملف الكوكيز، وسائط إضافية خام |
+| Most modern Android phones | `Nazzil-<version>-arm64-v8a.apk` |
+| Older 32-bit phones (e.g. Galaxy A13 4G) | `Nazzil-<version>-armeabi-v7a.apk` |
+| Emulators / x86 devices | `Nazzil-<version>-x86_64.apk` or `Nazzil-<version>-x86.apk` |
 
-### التنزيل والإدارة
-- **قائمة انتظار** مع تحكم في عدد التنزيلات المتزامنة (1–3) عبر خدمة أمامية (Foreground Service) تُكمل العمل حتى لو خرجت من الشاشة.
-- **إيقاف مؤقت واستئناف**: يُوقف العملية ويحفظ الملف الجزئي في ذاكرة التخزين المؤقت ثم يكمل منه. المهام النشطة تُستعاد كـ«متوقف مؤقتاً» بعد إعادة تشغيل التطبيق.
-- **إعادة المحاولة** للمهام الفاشلة مع رسائل خطأ عربية واضحة (رابط غير مدعوم، فيديو خاص، حاجة لتسجيل الدخول، حظر جغرافي، مساحة ممتلئة، مشكلة شبكة… إلخ) والتفاصيل الخام في السجل.
-- **بطاقات تنزيل** بحلقات تقدّم، السرعة، الوقت المتبقي، والعنصر X من Y لقوائم التشغيل، مع تصفية: الكل / قيد التنزيل / مكتمل / يحتاج انتباه.
-- **فتح ومشاركة** الملف عبر FileProvider، و**حذف الملف** (لمهمة فردية داخل مجلد التنزيلات فقط) مع تأكيد، وإزالة السجل دون حذف الملف.
-- **سجل كامل** لكل مهمة (آخر 200,000 حرف) مع نسخ بضغطة.
-- **إشعار تقدّم** للتنزيلات + إشعار عند الانتهاء أو الفشل (اختياري بإذن الإشعارات).
+- **Android 8.0+ (API 26)** and roughly 300 MB of free storage for the app plus its extracted engine.
+- Release APKs here are **signed with a debug key** for testing and sideloading — Android may show a Play Protect warning, and they are not eligible for Google Play. Build from source with your own release key for publishing.
 
-### الإعدادات
-- السمة: تلقائي / فاتح / داكن، واللغة: العربية (افتراضية) / English مع اتجاه RTL/LTR كامل.
-- مجلد الحفظ داخل التنزيلات العامة: `Nazzil` أو `Nazzil/Video` أو `Nazzil/Audio` أو مسار مخصص (مجلدات فرعية مسموحة).
-- القالب الافتراضي لأسماء الملفات مع معاينة حية.
-- **تحديث المحرك**: قنوات Stable / Nightly / Master للتحديث اليدوي؛ يُحدَّث سكربت yt-dlp فقط، مع نسخة احتياطية واستعادة تلقائية إن فشل تشغيل الإصدار الجديد. يُقفل التحديث أثناء وجود تنزيلات نشطة، ويُنتظر انتهاء العمليات الجارية قبل الاستبدال (لا يتزامن تحديث المحرك مع أي تحليل أو تنزيل).
-- **التحديث التلقائي للمحرك** (مفعّل افتراضياً): عند فتح التطبيق يتحقق من أحدث إصدار **مستقر** من yt-dlp ويحدّثه إن مضى 24 ساعة على آخر محاولة وبلا تنزيلات نشطة أو منتظرة؛ يمكن إيقافه من الإعدادات. النتيجة تظهر في بطاقة تحديث المحرك.
-- **ملف الكوكيز** (`cookies.txt` بصيغة Netscape) للمحتوى الذي يتطلب تسجيل دخول أو عضوية: يُنسخ إلى مساحة خاصة بالتطبيق ويُستخدم تلقائياً.
-- **التراخيص**: قسم «حول التطبيق» يعرض ترخيص التطبيق نفسه (GPL-3.0) واسم المطوّر؛ تراخيص مكوّنات الطرف الثالث وإشعاراتها متوفرة في `NOTICE` ومجلد `assets/licenses`، مع إخلاء مسؤولية واضح.
+### Build from source
 
-### الهوية البصرية
-- خط **Alexandria** للعناوين و**IBM Plex Sans Arabic** للنصوص (كلاهما OFL) بدعم كامل للعربية واللاتينية.
-- لوحة «ورق وحبر»: خلفية كريمية دافئة، حبر داكن، طيني (Terracotta) أساسي، أخضر مزرق ثانوي، وزهري آمن. وضع داكن كامل بنفس الروح.
-- الشعار الجديد (1.2.0): **البطاقة الحليبية المائلة** بداخلها حرف النون الطيني المفرّغ وكرة زعفرانية، على خلفية طينية متدرّجة — بلا ظلال ولا زخارف. أيقونة تكيّفية ونسخة أحادية اللون (أندرويد 13+)، وتظهر «نَزِّل» باسم التطبيق في الواجهة العربية.
+You need JDK 17 and Android SDK 36.
 
----
-
-## التنزيل والتشغيل
-
-### المتطلبات
-- JDK 17 أو أحدث (تم البناء فعلياً بـ Java 25 مع أهداف JVM 17)
-- Android SDK Platform 36 وBuild-Tools حديثة
-- اتصال إنترنت لأول بناء (Gradle والاعتماديات)
-
-### البناء من المصدر
 ```bash
-git clone <repo-url> Nazzil   # أو افتح المجلد الحالي
-cd Nazzil
+git clone https://github.com/Saqr-Sayed/nazzil.git
+cd nazzil
 echo "sdk.dir=$HOME/Android/Sdk" > local.properties
-./gradlew :app:testDebugUnitTest
-./gradlew :app:assembleDebug
+./gradlew :app:testDebugUnitTest      # 168 unit tests
+./gradlew :app:assembleDebug          # debug APKs, split per ABI
+./gradlew :app:assembleRelease        # minified with R8 + resource shrinking
 ```
 
-تنتج أربعة APKs منفصلة حسب معمارية المعالج في `app/build/outputs/apk/debug/`:
-
-| الملف | المعمارية | الاستخدام |
-|---|---|---|
-| `app-arm64-v8a-debug.apk` | arm64-v8a | معظم هواتف أندرويد الحديثة |
-| `app-armeabi-v7a-debug.apk` | armeabi-v7a | أجهزة 32-بت الأقدم |
-| `app-x86_64-debug.apk` | x86_64 | المحاكيات وأجهزة Chromebook |
-| `app-x86-debug.apk` | x86 | محاكيات 32-بت |
-
-### التثبيت
-```bash
-adb install -r app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
-```
-أو انسخ الملف المناسب لهاتفك وثبّته بعد السماح بالتثبيت من مصادر غير معروفة.
-
-> APK البناء `debug` موقّع بمفتاح التطوير وجاهز للتجربة. للنشر على Google Play أو التوزيع العام أنشئ توقيع إصدار خاصاً بك (`signingConfigs` + `assembleRelease`)؛ إعداد التوقيع غير مضمّن في المستودع.
-
-### تقليص الحجم في 1.1.0
-تم تفعيل **R8** (`isMinifyEnabled = true`) مع `isShrinkResources = true` في بناء release، واستبدال تبعية `material-icons-extended` (كانت 11.39MB من أصل 24.38MB من شيفرة DEX) بـ 63 متجهاً محلياً في `ui/icons/Icons.kt` مولّدة من أيقونات Material الرسمية، وإزالة حزمة **aria2c** الاختيارية (كانت 5.2MB مضغوطة) وخيارها، وإزالة `appcompat` وتبعيات `ui-tooling`/`androidTest` غير المستخدمة.
-
-| APK (موقّع بمفتاح debug للاختبار) | 1.0.0 | 1.1.0 | التغيير |
-|---|---:|---:|---:|
-| `arm64-v8a` | 74,133,049 B (70.7 MiB) | **56,694,728 B (54.1 MiB)** | **−17.4 MB (−23.5%)** |
-| `armeabi-v7a` | 66,965,067 B (63.9 MiB) | **50,038,742 B (47.7 MiB)** | **−16.9 MB (−25.3%)** |
-| `x86_64` | 77,139,486 B (73.6 MiB) | **59,684,787 B (56.9 MiB)** | −17.5 MB |
-| `x86` | 72,756,739 B (69.4 MiB) | **55,281,566 B (52.7 MiB)** | −17.5 MB |
-
-تفصيل arm64 في 1.1.0 (مضغوط داخل APK): `libffmpeg.zip.so` 35.44MB + `libpython.zip.so` 14.05MB (88% من الحجم المتبقي تقريباً)، `res/*` 3.85MB (منها ~3MB هي سكربت yt-dlp داخل `res/Nc`)، `classes.dex` 2.11MB (كان 13.82MB عبر 3 ملفات DEX)، `resources.arsc` 0.39MB، `libqjs.so` 0.43MB. التوفير القادم الممكن يتطلب تقليم حمولة FFmpeg/Python نفسها أو نقلها خارج الـ APK.
-
-لإنتاج نسخ release غير موقّعة ثم توقيعها بمفتاح debug للتجربة:
-```bash
-./gradlew :app:assembleRelease
-for abi in arm64-v8a armeabi-v7a x86_64 x86; do
-  $ANDROID_HOME/build-tools/37.0.0/apksigner sign \
-    --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey \
-    --out app/build/outputs/apk/release/app-$abi-release-debug-signed.apk \
-    app/build/outputs/apk/release/app-$abi-release-unsigned.apk
-done
-```
-
-### أول تشغيل
-1. عند فتح التطبيق تُبدأ تهيئة المحرك في الخلفية (يُفكّ ضغط Python وFFmpeg إلى مساحة التطبيق الخاصة) بينما تظهر الواجهة فوراً، ويكتمل التجهيز قبل أول تحليل أو تنزيل.
-2. على أندرويد 10+ لا يحتاج التطبيق أي إذن للكتابة في `Download/Nazzil`. على أندرويد 8–9 يُطلب إذن التخزين عند أول تنزيل. إذن الإشعارات (أندرويد 13+) اختياري.
-3. المحرك المضمّن يأتي مع yt-dlp **2025.11.12**. عند تفعيل **التحديث التلقائي للمحرك** (مفعّل افتراضياً) يتحقق التطبيق عند الفتح من أحدث إصدار مستقر ويحدّثه (مرة واحدة يومياً كحد أقصى)؛ ويمكن التحديث اليدوي من **الإعدادات ← محرك التنزيل ← تحديث yt-dlp** (اختُبر التحديث إلى **2026.12.12**).
+Outputs land in `app/build/outputs/apk/debug/` and `app/build/outputs/apk/release/`.
 
 ---
 
-## طريقة الاستخدام
+## How it is built
 
-1. **الصق الرابط** في الرئيسية (أو شارك رابطاً من تطبيق آخر إلى «نزّل»)، ثم اضغط **تحليل الرابط**.
-2. راجع المعلومات واختر **الجودة/الصيغة**، وإن كانت قائمة تشغيل اختر النمط والعناصر.
-3. اضغط **تخصيص** لضبط أي خيار متقدم (اختياري). تُطبَّق التغييرات على التنزيل الحالي.
-4. اضغط **تنزيل الآن**. تنتقل إلى شاشة التنزيلات حيث يمكنك المتابعة، الإيقاف المؤقت، الاستئناف، مراجعة السجل، أو الفتح والمشاركة بعد الاكتمال.
+- **Kotlin**, **Jetpack Compose** (Material 3), Coroutines, kotlinx.serialization, Coil.
+- **[youtubedl-android 0.18.1](https://github.com/yausername/youtubedl-android)** supplies the engine: Python 3.12, FFmpeg and QuickJS, with FFmpeg doing merging, audio extraction, subtitles and embedding.
+- **No backend.** SQLite stores the task list, SharedPreferences store settings, cookies live in the app-private `noBackupFilesDir`, and finished files go to `Download/<your folder>`.
+- The app icon is a tilted cream card holding a terracotta «ن» and a saffron dot on a warm terracotta tile — drawn as adaptive vector layers with a monochrome layer for Android 13+ themed icons.
 
----
+## Privacy & permissions
 
-## البنية المعمارية
+- Works entirely on your device. No analytics, no accounts, no tracking.
+- Network access is only used for the site you ask yt-dlp to download from and for optional yt-dlp engine updates from GitHub.
+- `allowBackup="false"`, cleartext HTTP is blocked, and the FileProvider is limited to the public `Download/` folder.
+- Notifications (Android 13+) and storage on Android 8–9 are optional permissions; downloads work without notifications.
 
-```
-app/src/main/java/com/saqr/nazzil/
-├── NazzilApp.kt / MainActivity.kt     # التطبيق، النشاط الوحيد، اللغة والثيم
-├── di/AppContainer.kt                 # حاوية يدوية: settings, engine, taskStore
-├── data/
-│   ├── DownloadTask.kt                # نموذج المهمة + الترتيب + سجل
-│   ├── TaskStore.kt                   # حالة المهام (StateFlow) + كتابة SQLite متسلسلة
-│   ├── AppDatabase.kt                 # SQLiteOpenHelper (جدول tasks)
-│   ├── TaskFilter.kt                  # تصفية المهام (دوال نقية)
-│   ├── SettingsRepository.kt          # SharedPreferences + الكوكيز + مجلد الحفظ
-│   └── OutputFolder.kt                # تعقيم/حل مجلد الإخراج
-├── engine/
-│   ├── EngineManager.kt               # تهيئة المحرك، التحليل، التشغيل، التحديث والاستعادة
-│   ├── DownloadArgsBuilder.kt         # بناء وسائط yt-dlp (دوال نقية)
-│   ├── FormatCatalog.kt               # ترتيب/تصفية/ازدواج الصيغ والمحددات
-│   ├── PlaylistRules.kt               # أنماط قوائم التشغيل
-│   ├── ArgTokenizer.kt                # تقسيم الوسائط الإضافية حسب الاقتباسات
-│   ├── UrlInput.kt                    # استخراج/تحقق الرابط
-│   ├── YtDlpOutputParser.kt           # تحليل سطور yt-dlp (تقدّم/سرعة/المسار النهائي)
-│   ├── ErrorClassifier.kt             # تصنيف الأخطاء إلى رموز مفهومة
-│   └── MediaInfo.kt                   # نماذج JSON + DownloadOptions
-├── downloads/
-│   ├── DownloadService.kt             # خدمة أمامية + طابور + تحكم بالعمليات
-│   ├── DownloadNotifications.kt       # قناة وإشعارات التقدّم/الانتهاء
-│   ├── TaskTransitions.kt             # انتقالات الحالة (نقية)
-│   ├── FileActions.kt                 # FileProvider، MIME، فحص أمان الحذف
-│   └── PermissionRules.kt             # الأذونات المطلوبة حسب إصدار أندرويد
-└── ui/
-    ├── MainViewModel.kt               # كل حالة الواجهة والعمليات
-    ├── NazzilRoot.kt                  # التنقل والشريط السفلي
-    ├── theme/                         # الألوان، الخطوط، الأشكال، الثيم
-    ├── components/                    # العلامة، البطاقات، الشرائح، ورقة التنسيقات، السجل، بطاقة المهمة…
-    ├── screens/                       # الرئيسية، التحليل، الخيارات، التنزيلات، الإعدادات
-    └── util/                          # التنسيقات (مدة/حجم/سرعة…) وعزل LTR
-```
+## Credits & license
 
-### تدفق العمل
-- **التهيئة**: `EngineManager.initialize()` يهيّئ Python ثم FFmpeg ثم يقرأ إصدار yt-dlp عبر `--version` (Mutex يمنع التشغيل المزدوج). تحديث المحرك يستخدم بوابة قراءة/كتابة خاصة: ينتظر انتهاء كل عمليات التحليل/التنزيل الجارية ويمنع بدء غيرها حتى ينتهي الاستبدال. تُستدعى عند فتح التطبيق دون حجب الواجهة؛ أي تحليل أو تنزيل ينتظر إكمالها تلقائياً.
-- **التحليل**: `yt-dlp --ignore-config --flat-playlist --playlist-end 100 --skip-download -J` مع مهلة 90 ثانية؛ يُقتل في حال انتهاء المهلة، ويُقرأ JSON إلى `MediaInfo`. تُجرَّب أولاً مع `--extractor-args youtube:player_client=visionos` (عميل واحد بلا تنزيل مشغّل JS أو حل تحديات QuickJS)؛ إن فشل التحليل أو أعاد بلا تنسيقات ولا عناصر يُعاد تلقائياً بالإعدادات الافتراضية. لروابط `watch?v=…&list=…` يُجرى تحليلان (القائمة + الفيديو الحالي) ثم يُدمجان.
-- **التنزيل**: `DownloadOptions` يُخزَّن JSON مع المهمة. `DownloadArgsBuilder` يبني الوسائط (بدون shell)، ثم `YoutubeDLRequest(task.url).addCommands(args)`. لا نعتمد على `getInfo` المحدود في المكتبة بل على `-J` وسجل التنزيل. للفيديوهات المفردة (بلا خيارات ترجمة ولا بث مباشر) يُحفظ JSON التحليل في مجلد المهمة المؤقت ويُمرَّر عبر `--load-info-json` لتخطي إعادة الاستخراج؛ إن انتهت صلاحية الروابط يعيد yt-dlp الاستخراج تلقائياً، وإن فشلت المحاولة المخزّنة قبل بدء التنزيل يعيد التطبيق المحاولة مرة واحدة بالاستخراج العادي.
-- **التقدّم**: تُلتقط سطور stdout وتُحلَّل (`YtDlpOutputParser`) إلى نسبة/سرعة/وقت/عنصر، وتُكتب في الذاكرة فوراً وفي SQLite كل ~750ms. تُستخرج النسبة الكلية لقائمة التشغيل من `Downloading item X of Y`.
-- **التخزين**: SQLite (`nazzil.db`) للمهام، وSharedPreferences (`nazzil_settings`) للإعدادات، و`noBackupFilesDir/cookies.txt` للكوكيز. التنزيلات النهائية في `Download/<المجلد>` العام.
-- **الاستئناف بعد إعادة التشغيل**: المهام التي كانت قيد التنزيل/المعالجة تصبح «متوقف مؤقتاً»، والمنتظرة تبقى في الطابور.
+Nazzil is **free software under GPL-3.0** (see [LICENSE](LICENSE)). Built by **محمد البرنجي**.
 
-### لماذا youtubedl-android؟
-تُغلّف المكتبة yt-dlp (سكربت Python) مع Python 3.12 وFFmpeg وQuickJS (لحل تحديات JavaScript في يوتيوب) في مكتبات أصلية تعمل داخل التطبيق دون أي خادم. أحدث إصدار على Maven Central هو `0.18.1` (وليس JitPack). رخصة المكتبة GPL-3.0، ولذلك التطبيق ككل GPL-3.0.
+Powered by [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense), [youtubedl-android](https://github.com/yausername/youtubedl-android) and FFmpeg (GPL-3.0), Python (PSF-2.0), plus the Alexandria and IBM Plex Sans Arabic fonts (SIL OFL 1.1). Full third-party notices live in [NOTICE](NOTICE) and inside the app under `assets/licenses/`.
 
----
-
-## الخصوصية والأمان
-
-- **محلي بالكامل**: لا حسابات، لا تحليلات، لا إعلانات، لا إرسال بيانات لأي خادم من طرفنا. الاتصالات الشبكية هي فقط من yt-dlp إلى الموقع الذي اخترته (وGitHub عند تحديث yt-dlp).
-- `android:allowBackup="false"` كي لا تُنسخ الكوكيز وقاعدة البيانات في النسخ الاحتياطي السحابي.
-- الكوكيز تُنسخ إلى `noBackupFilesDir` (حد أقصى 2MB) ولا تُشارك مع أي تطبيق آخر.
-- الوسائط الإضافية تُقسَّم بمنطق اقتباسات وتُمرَّر كوسائط لـ yt-dlp؛ **لا يُنفَّذ أي shell**.
-- FileProvider يقتصر على مجلد `Download/` العام؛ فتح/مشاركة الملفات بمنح قراءة مؤقتة فقط.
-- حذف الملف يتحقق من أن الملف فردي (ليس قائمة تشغيل) وأن مساره القانوني داخل التنزيلات العامة.
-- اتصالات HTTP الصريحة محظورة (`usesCleartextTraffic=false` عبر `network_security_config`).
-- قالب اسم الملف يُعقَّم من المسارات المطلقة و`..`.
-
----
-
-## الاختبار والتحقق
-
-### اختبارات الوحدة — 168 اختباراً (JUnit 4 على JVM)
-```bash
-./gradlew :app:testDebugUnitTest
-```
-تغطي المنطق النقي: `UrlInput`، `ArgTokenizer`، `FormatCatalog`، `DownloadArgsBuilder`، `YtDlpOutputParser`، `ErrorClassifier`، `PlaylistRules`، `PermissionRules`، `TaskOrdering`، `TaskFilter`، `TaskTransitions`، `TaskQueue`، `DbResults` (رمي استثناء عند فشل الكتابة في SQLite)، `TaskStoreFailure` (فشل الكتابة والتراجع عنها وتحميل السجل عند الطلب)، `AutoUpdatePolicy` (مهلة التحديث التلقائي 24 ساعة)، `EngineRollback` (عدم حذف المحرك السليم عند فشل النسخ الاحتياطي)، `OutputFolder`، `OutputTemplate`، `InfoJsonReuse`، `AnalyzeTuning`، `FileActions`، `Formatters`.
-
-### تحقق يدوي على المحاكي (Pixel 7، Android 15 / API 35، x86_64)
-- **التهيئة**: فكّ ضغط المحرك، ظهور `yt-dlp 2025.11.12` المضمّن.
-- **التحليل**: فيديوهات يوتيوب حقيقية (Me at the zoo، Big Buck Bunny 4K، Rick Astley) مع المصغّرات والتنسيقات.
-- **التنزيل**: دمج فيديو+صوت (Rick Astley 720p → MP4 21,001,633 بايت؛ Big Buck Bunny Best → MP4 732,500,486 بايت).
-- **استخراج الصوت**: تفعيل «استخراج فقط» من شاشة الخيارات ← MP3؛ الناتج `Me at the zoo [jNQXAC9IVRw].mp3` تم التحقق منه بـ `ffprobe`: `mp3` / صوت / 19.0 ثانية / 139kbps.
-- **الإيقاف المؤقت والاستئناف**: إيقاف عند 6.5% (الحالة `PAUSED` وبقاء `.part` في ذاكرة التخزين المؤقت)، ثم استئناف واستمرار التنزيل من الملف الجزئي.
-- **الفشل وإعادة المحاولة**: فشل تنزيل بـ HTTP 403 مع yt-dlp القديم (SABR) → تصنيف `NETWORK` وظهور الخطأ في البطاقة؛ بعد تحديث المحرك إلى 2026.12.12 نجحت إعادة المحاولة واكتمل التنزيل. 
-- **تحديث المحرك**: Stable من 2025.11.12 إلى 2026.12.12 مع مؤشر تحميل، ثم رسالة «محدّث بالفعل» بالعربية، وتحديث الشارة.
-- **الإعدادات**: تبديل السمة فورياً (فاتح/داكن)، تبديل اللغة عربية↔إنجليزية مع إعادة تشغيل نظيفة للمهمة (RTL/LTR)، مجلد الحفظ (قائمة منسدلة)، القالب مع معاينة، عرض ترخيص التطبيق GPL-3.0 واسم المطوّر محمد البرنجي.
-- **الفتح والمشاركة**: فتح الملف عبر FileProvider في معرض النظام، والعودة بزر الرجوع إلى التطبيق.
-- **الحذف**: تأكيد حذف الملف → اختفاء الملف من `Download/Nazzil` مع بقاء السجل موضحاً «تم حذف الملف من الجهاز».
-- **الإشعار**: إشعار التقدم الأمامي وإشعار الاكتمال (على أندرويد 13+ بعد منح الإذن).
-- **استعادة الطلبات المنتظرة**: بعد إغلاق التطبيق قسرياً وإضافة مهمة بحالة `QUEUED` في قاعدة البيانات، فتح التطبيق شغّل الخدمة تلقائياً وأكمل المهمة دون أي لمسة.
-- **مراجعة ما بعد التنفيذ**: أُصلحت نتائج مراجعة الكود المستقلة (استعادة المحرك، سباق الإيقاف/الاستئناف، استئناف المنتظر عند فتح التطبيق، عزل المجلد المؤقت وتسلسل الروابط المكررة، نشر أخطاء قاعدة البيانات) مع 11 اختبار وحدة جديداً.
-
-### توافق 16KB
-- جميع ملفات APK الأربعة تجتاز `zipalign -c -P 16 4`.
-- جميع المكتبات الأصلية ELF داخل APK (arm64-v8a) ذات محاذاة `LOAD` تساوي `0x4000` (16KB).
-
-### تحقق إضافي في 1.1.0 (هاتف TECNO KM6، Android 15، arm64-v8a)
-- تثبيت نسخة release المُصغّرة بـ R8 فوق 1.0.0 مع بقاء البيانات، وتشغيل التطبيق دون انهيار.
-- فتح الإعدادات: ظهور إصدار المحرك `2026.12.12` ومفتاح «التحديث التلقائي للمحرك»، وتحديث يدوي أعاد «الإصدار 2026.12.12 من yt-dlp محدّث بالفعل».
-- تحليل رابط يوتيوب (Me at the zoo) وتنزيله بالكامل (سجل «مكتمل»، 994.7KB) وفتح ورقة السجل — للتحقق من سلامة serialization وyt-dlp ومحوّل الوسائط بعد R8.
-- نسخ `Nazzil-1.1.0-release-arm64-v8a.apk` و`Nazzil-1.1.0-release-armeabi-v7a.apk` إلى `/sdcard/Download/` على الهاتف مع تطابق SHA-256.
-
-### تحقق إضافي في 1.2.0 (الهوية الجديدة)
-- أيقونة التطبيق التكيّفية الجديدة (خلفية طينية متدرّجة + البطاقة الحليبية المائلة + نون طينية مفرّغة + كرة زعفرانية) بلا ظلال ولا زخارف، مع طبقة أحادية اللون لأندرويد 13+ وأيقونة إشعار جديدة.
-- تظهر الأيقونة الجديدة في مشغّل هاتف TECNO KM6 داخل مجلد الاقتراحات، وتظهر شعار التطبيق الجديد واسم «نَزِّل» في الرئيسية والإعدادات. شعار الواجهة (`ic_nazzil_mark`) يعرض نفس المنطقة المرئية المركزية (72dp) من الأيقونة التكيّفية بنفس المقياس والتدرّج وبلا حدود إضافية، فشكله مطابق لأيقونة قائمة التطبيقات.
-- نسخ release الموقّعة (1.2.0، versionCode 3) مثبّتة على الهاتف، وملفات APK في `/sdcard/Download/Nazzil-1.2.0-release-*.apk`.
-
-### ما لم يُختبر آلياً / ما تبقّى
-- **قائمة تشغيل حقيقية من يوتيوب** لم تُنزَّل طرفاً لطرف على المحاكي (المنطق مغطى باختبارات الوحدة). 
-- **اختيار ملف كوكيز عبر واجهة SAF** لم يُجرَّب طرفاً لطرف (حفظ الملف ومسحه ومنطق الوسائط مغطاة برمجياً).
-- **مسار استعادة النسخة السابقة عند فشل تحديث المحرك** لم يُحرَّض على الجهاز (منطق الاستعادة الآمنة مغطى بـ `EngineRollbackTest`).
-- **قنوات Nightly/Master** لم تُجرَّب (تم اختبار Stable فقط).
-- **SponsorBlock والترجمات المدمجة** لم تُنزَّل فعلياً من يوتيوب (الوسائط المبنية مغطاة باختبارات الوحدة).
-- **سباق الإيقاف ثم الاستئناف السريع أثناء التنزيل** مغطى باختبارات الوحدة (`TaskTransitions`، `TaskQueue`، `TaskStoreFailure`) ولم يُجرَّب يدوياً على الجهاز.
-- **إشعارات التطبيق بلغة التطبيق المختارة**: الإشعارات تستخدم لغة جهاز النظام؛ إن اختلفت عن لغة التطبيق فقد تظهر الإشعارات بلغة النظام.
-- **تشغيل التحديث التلقائي عند فتح التطبيق**: سياسة المهلة (24 ساعة، تخطي عند الانشغال، التعطيل) مغطاة بـ `AutoUpdatePolicyTest`، ومسار التحديث نفسه تحقق منه يدوياً على الجهاز؛ لكن المحاولة التلقائية الأولى لم تُثبَت مباشرةً من الجهاز (قيم SharedPreferences غير مقروءة عبر adb بدون root) — يُتوقع أن تظهر رسالة «محدّث بالفعل» في بطاقة المحرك بعد أول فتح لنسخة جديدة.
-- **أيقونات Material المحلية**: لم تُقارَن كل الأيقونات الـ63 بصرياً وجهاً لوجه مع الإصدار السابق؛ ظهرت أيقونات الرئيسية والإعدادات والتنزيلات في لقطات الهاتف بشكل سليم.
-- **R8**: لم يُختبر تحليل قائمة تشغيل أو SponsorBlock/ترجمات أو استعادة النسخة السابقة للمحرك بعد التصغير (المسارات الأساسية فقط جُرّبت على الجهاز).
-
----
-
-## القيود المعروفة
-
-- **مكان الحفظ**: يكتب التطبيق مباشرة داخل `Download/` العام فقط (قيد أندرويد 10+ للكتابة المباشرة بدون SAF). لا يمكن اختيار بطاقة SD خارجية كمجلد مباشر؛ انقل الملفات بعد التنزيل إن أردت. المجلد المخصص يُقصَر على مسارات نسبية داخل التنزيلات.
-- **تحديث المحرك يحدّث yt-dlp فقط** (سكربت Python)؛ Python 3.12 وFFmpeg وQuickJS تبقى بالإصدارات المضمّنة في youtubedl-android 0.18.1.
-- **يوتيوب**: قد تتطلب بعض الفيديوهات أو الجودات العالية (SABR) إصدار yt-dlp حديثاً أو ملف كوكيز أو تفشل بخطأ 403 من الشبكة/الموقع. التحديث إلى Stable هو أول ما يُنصح به.
-- **الملفات المكتملة**: بعد حذف الملف من التطبيق تبقى المهمة في السجل بحالة «مكتمل» مع ملاحظة «تم حذف الملف من الجهاز» وزر الفتح/المشاركة/الحذف مخفي؛ يمكن إزالة السجل.
-- **قوائم التشغيل**: يُحلَّل أول 100 عنصر فقط للعرض والاختيار؛ خيار «القائمة كاملة» يمرّر القائمة كاملة إلى yt-dlp. زر «فتح/مشاركة» لمهمة قائمة تشغيل يفتح آخر ملف نُزّل، والحذف من التطبيق متاح للمهام الفردية فقط.
-- **قيود إعادة التشغيل عند تبديل اللغة**: يُعاد تشغيل المهمة من الرئيسية؛ لا تُفقد أي بيانات أو إعدادات.
-- **لا يوجد مستودع Git بعيد** مهيأ في هذا المجلد؛ البناء والتغييرات محلية على الفرع `master`.
-- **Android 8–9**: يتطلب إذن التخزين للكتابة في التنزيلات العامة.
-
----
-
-## التطوير
-
-```bash
-# الاختبارات
-./gradlew :app:testDebugUnitTest
-
-# بناء APKs التصحيح (بعد إيقاف المحاكي لتوفير الذاكرة)
-./gradlew :app:assembleDebug
-
-# بناء نسخ release مُصغّرة بـ R8 (غير موقّعة)
-./gradlew :app:assembleRelease
-
-# تثبيت نسخة المحاكي x86_64
-adb install -r app/build/outputs/apk/debug/app-x86_64-debug.apk
-```
-
-- الخطة الكاملة: [docs/superpowers/plans/2026-12-25-nazzil.md](docs/superpowers/plans/2026-12-25-nazzil.md)
-- وثيقة التصميم: [docs/superpowers/specs/2026-12-25-nazzil-design.md](docs/superpowers/specs/2026-12-25-nazzil-design.md)
-
----
-
-## الترخيص وإخلاء المسؤولية
-
-- التطبيق مرخّص تحت **GNU GPL v3.0** (أو أي إصدار لاحق) — النص الكامل في [LICENSE](LICENSE).
-- داخل التطبيق (**الإعدادات ← حول التطبيق**) يظهر ترخيص التطبيق نفسه (GPL-3.0) واسم المطوّر **محمد البرنجي** فقط. تفاصيل مكوّنات الطرف الثالث ونصوص تراخيصها الكاملة متوفرة في [NOTICE](NOTICE) ومجلد `app/src/main/assets/licenses/`.
-- yt-dlp بترخيص Unlicense، youtubedl-android وFFmpeg بترخيص GPL-3.0، Python بترخيص PSF-2.0، الخطوط بترخيص SIL OFL 1.1.
-
-**«نزّل» أداة مستقلة وغير تابعة لـ YouTube أو Google أو أي منصة أخرى.** نزّل فقط المحتوى الذي تملك حق تنزيله، واحترم حقوق النشر وشروط استخدام كل منصة.
+Nazzil is an independent project — not affiliated with, endorsed by, or sponsored by YouTube, Google, or any other platform. Please download only content you have the right to download and respect each platform's terms.
