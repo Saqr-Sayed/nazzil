@@ -91,7 +91,7 @@ echo "sdk.dir=$HOME/Android/Sdk" > local.properties
 
 ## الشكر والترخيص
 
-«نَزِّل» **برنامج حر تحت رخصة GPL-3.0** (انظر [LICENSE](LICENSE)). من تطوير **السيد صقر ومحمد البرنجي** (Sayed Saqr & Mohammed Elbringy). سياسة الخصوصية: [PRIVACY.md](PRIVACY.md).
+«نَزِّل» **برنامج حر تحت رخصة GPL-3.0** (انظر [LICENSE](LICENSE)). سياسة الخصوصية: [PRIVACY.md](PRIVACY.md).
 
 يعمل بفضل [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense) و[youtubedl-android](https://github.com/yausername/youtubedl-android) وFFmpeg (GPL-3.0) وPython (PSF-2.0)، وخطّي Alexandria وIBM Plex Sans Arabic (SIL OFL 1.1). إشعارات الطرف الثالث الكاملة في [NOTICE](NOTICE) وداخل التطبيق في `assets/licenses/`.
 
