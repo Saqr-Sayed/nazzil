@@ -20,6 +20,7 @@ data class AppSettings(
     val maxConcurrent: Int = 2,
     val defaultTemplate: String = com.saqr.nazzil.engine.DownloadOptions.DEFAULT_TEMPLATE,
     val updateChannel: String = "stable",
+    val autoUpdateEngine: Boolean = true,
     val cookiesName: String? = null,
 )
 
@@ -37,6 +38,7 @@ class SettingsRepository(context: Context) {
         maxConcurrent = (prefs.getInt(KEY_MAX_CONCURRENT, 2)).coerceIn(1, 3),
         defaultTemplate = com.saqr.nazzil.engine.OutputTemplate.migrate(prefs.getString(KEY_DEFAULT_TEMPLATE, null)),
         updateChannel = prefs.getString(KEY_UPDATE_CHANNEL, null) ?: "stable",
+        autoUpdateEngine = prefs.getBoolean(KEY_AUTO_UPDATE, true),
         cookiesName = prefs.getString(KEY_COOKIES_NAME, null),
     )
 
@@ -49,6 +51,7 @@ class SettingsRepository(context: Context) {
             .putInt(KEY_MAX_CONCURRENT, next.maxConcurrent.coerceIn(1, 3))
             .putString(KEY_DEFAULT_TEMPLATE, next.defaultTemplate)
             .putString(KEY_UPDATE_CHANNEL, next.updateChannel)
+            .putBoolean(KEY_AUTO_UPDATE, next.autoUpdateEngine)
             .putString(KEY_COOKIES_NAME, next.cookiesName)
             .apply()
         _settings.value = next.copy(maxConcurrent = next.maxConcurrent.coerceIn(1, 3))
@@ -71,7 +74,16 @@ class SettingsRepository(context: Context) {
         it.copy(updateChannel = if (channel in setOf("stable", "nightly", "master")) channel else "stable")
     }
 
+    fun setAutoUpdateEngine(enabled: Boolean) = update { it.copy(autoUpdateEngine = enabled) }
+
     fun setCookiesName(name: String?) = update { it.copy(cookiesName = name) }
+
+    /** Last automatic engine update attempt (wall clock), or 0 for never. */
+    fun lastAutoUpdateAt(): Long = prefs.getLong(KEY_LAST_AUTO_UPDATE, 0L)
+
+    fun markAutoUpdateAttempt(now: Long) {
+        prefs.edit().putLong(KEY_LAST_AUTO_UPDATE, now).apply()
+    }
 
     fun publicDownloadsDir(): File =
         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
@@ -137,6 +149,8 @@ class SettingsRepository(context: Context) {
         private const val KEY_MAX_CONCURRENT = "max_concurrent"
         private const val KEY_DEFAULT_TEMPLATE = "default_template"
         private const val KEY_UPDATE_CHANNEL = "update_channel"
+        private const val KEY_AUTO_UPDATE = "auto_update_engine"
+        private const val KEY_LAST_AUTO_UPDATE = "last_auto_update_at"
         private const val KEY_COOKIES_NAME = "cookies_name"
     }
 }

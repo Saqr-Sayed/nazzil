@@ -101,6 +101,7 @@ import com.saqr.nazzil.ui.components.HelperText
 import com.saqr.nazzil.ui.components.NazzilButton
 import com.saqr.nazzil.ui.components.NazzilCard
 import com.saqr.nazzil.ui.components.OptionTextField
+import com.saqr.nazzil.ui.components.SwitchOption
 import com.saqr.nazzil.ui.components.TemplateBlockEditor
 import com.saqr.nazzil.ui.theme.LocalNazzilColors
 import com.saqr.nazzil.ui.util.ltrIsolated
@@ -128,6 +129,7 @@ fun SettingsScreen(
     onSetMaxConcurrent: (Int) -> Unit,
     onSetDefaultTemplate: (String) -> Unit,
     onSetUpdateChannel: (String) -> Unit,
+    onSetAutoUpdate: (Boolean) -> Unit,
     onUpdateEngine: () -> Unit,
     onPickCookies: (Uri) -> Unit,
     onClearCookies: () -> Unit,
@@ -325,6 +327,12 @@ fun SettingsScreen(
                         enabled = !running,
                     )
                     HelperText(stringResource(R.string.settings_engine_channel_helper))
+                    SwitchOption(
+                        title = stringResource(R.string.settings_engine_auto_update),
+                        description = stringResource(R.string.settings_engine_auto_update_helper),
+                        checked = settings.autoUpdateEngine,
+                        onCheckedChange = onSetAutoUpdate,
+                    )
                     NazzilButton(
                         text = stringResource(
                             if (running) R.string.settings_engine_updating else R.string.settings_engine_update,

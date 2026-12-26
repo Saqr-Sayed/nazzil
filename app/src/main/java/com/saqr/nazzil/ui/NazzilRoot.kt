@@ -205,6 +205,7 @@ private fun TabShell(
                         onSetMaxConcurrent = viewModel::setMaxConcurrent,
                         onSetDefaultTemplate = viewModel::setDefaultTemplate,
                         onSetUpdateChannel = viewModel::setUpdateChannel,
+                        onSetAutoUpdate = viewModel::setAutoUpdateEngine,
                         onUpdateEngine = viewModel::updateEngine,
                         onPickCookies = viewModel::pickCookies,
                         onClearCookies = viewModel::clearCookies,

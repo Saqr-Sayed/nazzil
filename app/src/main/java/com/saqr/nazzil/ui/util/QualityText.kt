@@ -88,9 +88,11 @@ fun qualityLabel(o: DownloadOptions, rows: List<FormatRow>): String {
 @Composable
 fun optionsSummary(o: DownloadOptions): String {
     val parts = mutableListOf<String>()
-    if (o.container != Container.AUTO) parts += o.container.ytName!!.uppercase()
-    if (o.recode != Recode.NONE) {
-        parts += stringResource(R.string.analyze_options_summary_recode, o.recode.ytName!!.uppercase())
+    if (!isAudioMode(o)) {
+        if (o.container != Container.AUTO) parts += o.container.ytName!!.uppercase()
+        if (o.recode != Recode.NONE) {
+            parts += stringResource(R.string.analyze_options_summary_recode, o.recode.ytName!!.uppercase())
+        }
     }
     if (isAudioMode(o)) parts += stringResource(R.string.analyze_options_summary_audio, audioFormatName(o))
     if (o.writeSubs || o.writeAutoSubs || o.embedSubs) {

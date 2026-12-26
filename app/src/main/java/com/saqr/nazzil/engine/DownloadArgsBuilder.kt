@@ -64,15 +64,16 @@ object DownloadArgsBuilder {
         args += selector(o, audioMode)
         // Prefer H.264 at the same resolution: AV1/VP9 files often lack thumbnails in phone file managers.
         if (!audioMode && o.customFormatExpr.isBlank() && o.selectedFormatId.isNullOrBlank()) {
+            val res = FormatCatalog.resolutionPreference(o.quality)
             args += "-S"
-            args += "res,fps,vcodec:h264"
+            args += if (res != null) "res:$res,fps,vcodec:h264" else "res,fps,vcodec:h264"
         }
 
         if (!audioMode && o.container != Container.AUTO) {
             args += "--merge-output-format"
             args += o.container.ytName!!
         }
-        if (o.recode != Recode.NONE) {
+        if (!audioMode && o.recode != Recode.NONE) {
             args += "--recode-video"
             args += o.recode.ytName!!
         }

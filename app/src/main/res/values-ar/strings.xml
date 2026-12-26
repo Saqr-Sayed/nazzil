@@ -385,6 +385,8 @@
     <string name="settings_engine_channel_nightly">ليلي</string>
     <string name="settings_engine_channel_master">رئيسي</string>
     <string name="settings_engine_channel_helper">«مستقر» هو الموصى به. «ليلي» و«رئيسي» إصدارات تجريبية تنشرها yt-dlp.</string>
+    <string name="settings_engine_auto_update">التحديث التلقائي للمحرك</string>
+    <string name="settings_engine_auto_update_helper">يتحقق من أحدث إصدار مستقر من yt-dlp عند فتح التطبيق (مرة واحدة يومياً كحد أقصى).</string>
     <string name="settings_engine_update">تحديث yt-dlp</string>
     <string name="settings_engine_updating">جارٍ تحديث المحرك…</string>
     <string name="settings_engine_blocked">أوقف التنزيلات النشطة أو انتظر انتهاءها قبل التحديث.</string>

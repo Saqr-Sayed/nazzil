@@ -9,6 +9,7 @@ import com.yausername.youtubedl_android.YoutubeDL.CanceledException
 import com.yausername.youtubedl_android.YoutubeDLException
 import com.yausername.youtubedl_android.YoutubeDLRequest
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -46,11 +47,18 @@ data class AnalysisResult(val info: MediaInfo, val rawJson: String)
 
 class AnalysisException(val code: ErrorCode, detail: String?) : Exception(detail, null)
 
-class EngineManager(context: Context, private val unusedPrefs: SharedPreferences? = null) {
+class EngineManager(context: Context) {
     private val appContext = context.applicationContext
     private val _state = MutableStateFlow<EngineState>(EngineState.Idle)
     val state: StateFlow<EngineState> = _state.asStateFlow()
     private val initMutex = Mutex()
+
+    // Engine update replaces the yt-dlp binary, so it waits for running processes to drain and blocks new ones.
+    private val gate = Mutex()
+    private var activeExecutions = 0
+    private var updateInProgress = false
+    private var updateDone: CompletableDeferred<Unit>? = null
+    private var allIdle: CompletableDeferred<Unit>? = null
     private val json = Json { ignoreUnknownKeys = true; isLenient = true; coerceInputValues = true }
 
     private val ytdlpBinary: File
@@ -86,9 +94,59 @@ class EngineManager(context: Context, private val unusedPrefs: SharedPreferences
         return _state.value is EngineState.Ready
     }
 
-    suspend fun version(): String? {
-        if (!ensureReady()) return null
-        return runCatching { readVersionOrThrow() }.getOrNull()
+    private suspend fun <T> runExecution(block: suspend () -> T): T {
+        while (true) {
+            val waitFor = gate.withLock {
+                if (!updateInProgress) {
+                    activeExecutions++
+                    null
+                } else updateDone
+            }
+            if (waitFor == null) break
+            waitFor.await()
+        }
+        try {
+            return block()
+        } finally {
+            gate.withLock {
+                activeExecutions--
+                if (activeExecutions == 0) {
+                    allIdle?.complete(Unit)
+                    allIdle = null
+                }
+            }
+        }
+    }
+
+    private suspend fun <T> runUpdate(block: suspend () -> T): T {
+        while (true) {
+            val waitFor = gate.withLock {
+                if (!updateInProgress) {
+                    updateInProgress = true
+                    updateDone = CompletableDeferred()
+                    null
+                } else updateDone
+            }
+            if (waitFor == null) break
+            waitFor.await()
+        }
+        try {
+            while (true) {
+                val waitFor = gate.withLock {
+                    if (activeExecutions == 0) null
+                    else allIdle ?: CompletableDeferred<Unit>().also { allIdle = it }
+                }
+                if (waitFor == null) break
+                waitFor.await()
+            }
+            return block()
+        } finally {
+            gate.withLock {
+                updateInProgress = false
+                updateDone?.complete(Unit)
+                updateDone = null
+            }
+        }
     }
 
     private fun describe(e: Throwable): String {
@@ -127,14 +185,16 @@ class EngineManager(context: Context, private val unusedPrefs: SharedPreferences
             val detail = (_state.value as? EngineState.Failed)?.detail ?: "engine not ready"
             return Result.failure(AnalysisException(ErrorCode.ENGINE_INIT, detail))
         }
-        val fast = analyzeOnce(url, noPlaylist, cookiesPath, AnalyzeTuning.YOUTUBE_EXTRACTOR_ARGS)
-        if (fast.isSuccess) {
-            if (!AnalyzeTuning.shouldRetryDefault(fast.getOrThrow().info, null)) return fast
-        } else {
-            val error = fast.exceptionOrNull() as? AnalysisException
-            if (!AnalyzeTuning.shouldRetryDefault(null, error)) return fast
+        return runExecution {
+            val fast = analyzeOnce(url, noPlaylist, cookiesPath, AnalyzeTuning.YOUTUBE_EXTRACTOR_ARGS)
+            if (fast.isSuccess) {
+                if (!AnalyzeTuning.shouldRetryDefault(fast.getOrThrow().info, null)) return@runExecution fast
+            } else {
+                val error = fast.exceptionOrNull() as? AnalysisException
+                if (!AnalyzeTuning.shouldRetryDefault(null, error)) return@runExecution fast
+            }
+            analyzeOnce(url, noPlaylist, cookiesPath, extractorArgs = null)
         }
-        return analyzeOnce(url, noPlaylist, cookiesPath, extractorArgs = null)
     }
 
     private suspend fun analyzeOnce(
@@ -214,8 +274,10 @@ class EngineManager(context: Context, private val unusedPrefs: SharedPreferences
             return EngineResult(false, "Engine not ready: " + ((_state.value as? EngineState.Failed)?.detail ?: "unknown"))
         }
         return try {
-            withContext(Dispatchers.IO) {
-                YoutubeDL.getInstance().execute(request, processId) { _, _, line -> onLine(line) }
+            runExecution {
+                withContext(Dispatchers.IO) {
+                    YoutubeDL.getInstance().execute(request, processId) { _, _, line -> onLine(line) }
+                }
             }
             EngineResult(true)
         } catch (e: CanceledException) {
@@ -247,7 +309,8 @@ class EngineManager(context: Context, private val unusedPrefs: SharedPreferences
             "master" -> YoutubeDL.UpdateChannel.MASTER
             else -> YoutubeDL.UpdateChannel.STABLE
         }
-        return withContext(Dispatchers.IO) {
+        return runUpdate {
+        withContext(Dispatchers.IO) {
             val binary = ytdlpBinary
             val backup = File(appContext.cacheDir, "yt-dlp-backup")
             val hadBinary = binary.isFile
@@ -289,6 +352,7 @@ class EngineManager(context: Context, private val unusedPrefs: SharedPreferences
                 backup.delete()
                 runCatching { _state.value = EngineState.Ready(readVersionOrThrow()) }
             }
+        }
         }
     }
 

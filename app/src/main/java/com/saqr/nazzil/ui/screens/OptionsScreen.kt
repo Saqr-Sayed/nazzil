@@ -186,23 +186,25 @@ fun OptionsScreen(
                     title = stringResource(R.string.options_section_audio_video),
                     icon = Icons.Rounded.MusicNote,
                 ) {
-                    DropdownOption(
-                        label = stringResource(R.string.options_container),
-                        options = containerLabels,
-                        selectedIndex = draft.container.ordinal,
-                        onSelect = { index ->
-                            onUpdate { it.copy(container = Container.entries[index]) }
-                        },
-                    )
-                    DropdownOption(
-                        label = stringResource(R.string.options_recode),
-                        options = recodeLabels,
-                        selectedIndex = draft.recode.ordinal,
-                        onSelect = { index ->
-                            onUpdate { it.copy(recode = Recode.entries[index]) }
-                        },
-                        helper = stringResource(R.string.options_recode_helper),
-                    )
+                    if (!audioMode) {
+                        DropdownOption(
+                            label = stringResource(R.string.options_container),
+                            options = containerLabels,
+                            selectedIndex = draft.container.ordinal,
+                            onSelect = { index ->
+                                onUpdate { it.copy(container = Container.entries[index]) }
+                            },
+                        )
+                        DropdownOption(
+                            label = stringResource(R.string.options_recode),
+                            options = recodeLabels,
+                            selectedIndex = draft.recode.ordinal,
+                            onSelect = { index ->
+                                onUpdate { it.copy(recode = Recode.entries[index]) }
+                            },
+                            helper = stringResource(R.string.options_recode_helper),
+                        )
+                    }
                     SwitchOption(
                         title = stringResource(R.string.options_extract_audio),
                         description = stringResource(R.string.options_extract_audio_desc),

@@ -385,6 +385,8 @@
     <string name="settings_engine_channel_nightly">Nightly</string>
     <string name="settings_engine_channel_master">Master</string>
     <string name="settings_engine_channel_helper">Stable is recommended. Nightly and Master are experimental builds published by yt-dlp.</string>
+    <string name="settings_engine_auto_update">Auto-update engine</string>
+    <string name="settings_engine_auto_update_helper">Checks for the latest stable yt-dlp release when the app opens (at most once a day).</string>
     <string name="settings_engine_update">Update yt-dlp</string>
     <string name="settings_engine_updating">Updating engine…</string>
     <string name="settings_engine_blocked">Pause or finish active downloads before updating.</string>

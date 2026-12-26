@@ -99,12 +99,22 @@ class FormatCatalogTest {
     @Test
     fun presetSelectors() {
         assertEquals("bestvideo*+bestaudio/best", FormatCatalog.presetSelector(QualityPreset.BEST))
-        assertEquals("bestvideo*[height<=1080]+bestaudio/best[height<=1080]", FormatCatalog.presetSelector(QualityPreset.P1080))
-        assertEquals("bestvideo*[height<=720]+bestaudio/best[height<=720]", FormatCatalog.presetSelector(QualityPreset.P720))
-        assertEquals("bestvideo*[height<=480]+bestaudio/best[height<=480]", FormatCatalog.presetSelector(QualityPreset.P480))
+        assertEquals("bestvideo*+bestaudio/best", FormatCatalog.presetSelector(QualityPreset.P1080))
+        assertEquals("bestvideo*+bestaudio/best", FormatCatalog.presetSelector(QualityPreset.P720))
+        assertEquals("bestvideo*+bestaudio/best", FormatCatalog.presetSelector(QualityPreset.P480))
         assertEquals("bestaudio/best", FormatCatalog.presetSelector(QualityPreset.AUDIO_MP3))
         assertEquals("bestaudio/best", FormatCatalog.presetSelector(QualityPreset.AUDIO_M4A))
         assertNull(FormatCatalog.presetSelector(QualityPreset.CUSTOM))
+    }
+
+    @Test
+    fun resolutionPreferenceUsesShorterSideTargets() {
+        assertEquals(1080, FormatCatalog.resolutionPreference(QualityPreset.P1080))
+        assertEquals(720, FormatCatalog.resolutionPreference(QualityPreset.P720))
+        assertEquals(480, FormatCatalog.resolutionPreference(QualityPreset.P480))
+        assertNull(FormatCatalog.resolutionPreference(QualityPreset.BEST))
+        assertNull(FormatCatalog.resolutionPreference(QualityPreset.AUDIO_MP3))
+        assertNull(FormatCatalog.resolutionPreference(QualityPreset.CUSTOM))
     }
 
     @Test

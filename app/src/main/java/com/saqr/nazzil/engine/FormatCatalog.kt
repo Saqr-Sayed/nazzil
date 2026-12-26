@@ -121,11 +121,18 @@ object FormatCatalog {
         if (row.videoOnly) "${row.formatId}+bestaudio/best" else row.formatId
 
     fun presetSelector(preset: QualityPreset): String? = when (preset) {
-        QualityPreset.BEST -> "bestvideo*+bestaudio/best"
-        QualityPreset.P1080 -> "bestvideo*[height<=1080]+bestaudio/best[height<=1080]"
-        QualityPreset.P720 -> "bestvideo*[height<=720]+bestaudio/best[height<=720]"
-        QualityPreset.P480 -> "bestvideo*[height<=480]+bestaudio/best[height<=480]"
+        // Resolution presets sort by yt-dlp's `res` field (shorter video side) instead of filtering by
+        // height, so portrait videos pick 1080x1920 for 1080p instead of 608x1080.
+        QualityPreset.BEST, QualityPreset.P1080, QualityPreset.P720, QualityPreset.P480 -> "bestvideo*+bestaudio/best"
         QualityPreset.AUDIO_MP3, QualityPreset.AUDIO_M4A -> "bestaudio/best"
         QualityPreset.CUSTOM -> null
+    }
+
+    /** Target for yt-dlp's `res` sort field (shorter video side), matching the UI resolution label. */
+    fun resolutionPreference(preset: QualityPreset): Int? = when (preset) {
+        QualityPreset.P1080 -> 1080
+        QualityPreset.P720 -> 720
+        QualityPreset.P480 -> 480
+        else -> null
     }
 }

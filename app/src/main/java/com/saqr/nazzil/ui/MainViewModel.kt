@@ -13,6 +13,7 @@ import com.saqr.nazzil.NazzilApp
 import com.saqr.nazzil.R
 import com.saqr.nazzil.data.AppSettings
 import com.saqr.nazzil.data.AppTheme
+import com.saqr.nazzil.data.AutoUpdatePolicy
 import com.saqr.nazzil.data.DownloadTask
 import com.saqr.nazzil.data.TaskFilter
 import com.saqr.nazzil.data.TaskStatus
@@ -139,6 +140,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (container.taskStore.snapshot().any { it.status == TaskStatus.QUEUED }) {
             runCatching { DownloadService.start(getApplication()) }
         }
+        viewModelScope.launch { maybeAutoUpdateEngine() }
     }
 
     val tasks: StateFlow<List<DownloadTask>> = container.taskStore.tasks
@@ -665,7 +667,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setUpdateChannel(channel: String) = container.settings.setUpdateChannel(channel)
 
+    fun setAutoUpdateEngine(enabled: Boolean) = container.settings.setAutoUpdateEngine(enabled)
+
     fun updateEngine() {
+        startUpdate(container.settings.settings.value.updateChannel, silentFailure = false)
+    }
+
+    /** Auto-update always tracks the latest stable yt-dlp release, at most once per day. */
+    private suspend fun maybeAutoUpdateEngine() {
+        val now = System.currentTimeMillis()
+        val enabled = container.settings.settings.value.autoUpdateEngine
+        val busy = container.taskStore.hasActiveOrQueued()
+        if (!AutoUpdatePolicy.shouldRun(enabled, busy, now, container.settings.lastAutoUpdateAt())) return
+        container.settings.markAutoUpdateAttempt(now)
+        startUpdate("stable", silentFailure = true)
+    }
+
+    private fun startUpdate(channel: String, silentFailure: Boolean) {
         if (_updateState.value is UpdateUiState.Running) return
         if (container.taskStore.hasActiveOrQueued()) {
             _updateState.value = UpdateUiState.Done(R.string.engine_update_busy, success = false)
@@ -673,8 +691,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         _updateState.value = UpdateUiState.Running
         viewModelScope.launch {
-            val outcome = container.engine.update(container.settings.settings.value.updateChannel)
-            _updateState.value = when (outcome) {
+            val outcome = container.engine.update(channel)
+            val result = when (outcome) {
                 is UpdateOutcome.Updated ->
                     UpdateUiState.Done(R.string.engine_update_done, outcome.version, true)
                 is UpdateOutcome.UpToDate ->
@@ -684,6 +702,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 is UpdateOutcome.Failed ->
                     UpdateUiState.Done(R.string.engine_update_failed, outcome.detail.take(400), false)
             }
+            _updateState.value = if (silentFailure && !result.success) UpdateUiState.Idle else result
         }
     }
 

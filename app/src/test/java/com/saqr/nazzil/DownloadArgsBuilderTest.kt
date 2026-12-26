@@ -57,10 +57,29 @@ class DownloadArgsBuilderTest {
     }
 
     @Test
-    fun heightCappedPresetsUseMatchingSelectors() {
-        assertEquals("bestvideo*[height<=1080]+bestaudio/best[height<=1080]", build(opts { copy(quality = QualityPreset.P1080) }).args.after("-f"))
-        assertEquals("bestvideo*[height<=720]+bestaudio/best[height<=720]", build(opts { copy(quality = QualityPreset.P720) }).args.after("-f"))
-        assertEquals("bestvideo*[height<=480]+bestaudio/best[height<=480]", build(opts { copy(quality = QualityPreset.P480) }).args.after("-f"))
+    fun resolutionPresetsPreferShorterSideThroughSort() {
+        val p1080 = build(opts { copy(quality = QualityPreset.P1080) }).args
+        val p720 = build(opts { copy(quality = QualityPreset.P720) }).args
+        val p480 = build(opts { copy(quality = QualityPreset.P480) }).args
+        assertEquals("bestvideo*+bestaudio/best", p1080.after("-f"))
+        assertEquals("bestvideo*+bestaudio/best", p720.after("-f"))
+        assertEquals("bestvideo*+bestaudio/best", p480.after("-f"))
+        assertEquals("res:1080,fps,vcodec:h264", p1080[p1080.indexOf("-S") + 1])
+        assertEquals("res:720,fps,vcodec:h264", p720[p720.indexOf("-S") + 1])
+        assertEquals("res:480,fps,vcodec:h264", p480[p480.indexOf("-S") + 1])
+    }
+
+    @Test
+    fun audioExtractionNeverRecodesVideoContainer() {
+        val args = build(opts {
+            copy(extractAudio = true, audioFormat = AudioFormat.MP3, recode = Recode.WEBM)
+        }).args
+        assertTrue(args.contains("-x"))
+        assertFalse(args.contains("--recode-video"))
+        assertFalse(args.contains("--merge-output-format"))
+        assertEquals("MP3 · Best", build(opts {
+            copy(extractAudio = true, audioFormat = AudioFormat.MP3, recode = Recode.WEBM, container = Container.MKV)
+        }).displayQuality)
     }
 
     @Test
@@ -347,11 +366,17 @@ class DownloadArgsBuilderTest {
 
     @Test
     fun automaticFormatSelectionPrefersH264() {
-        for (quality in listOf(QualityPreset.BEST, QualityPreset.P1080, QualityPreset.P720, QualityPreset.P480)) {
+        val expected = mapOf(
+            QualityPreset.BEST to "res,fps,vcodec:h264",
+            QualityPreset.P1080 to "res:1080,fps,vcodec:h264",
+            QualityPreset.P720 to "res:720,fps,vcodec:h264",
+            QualityPreset.P480 to "res:480,fps,vcodec:h264",
+        )
+        for ((quality, sort) in expected) {
             val args = build(opts { copy(quality = quality) }).args
             val index = args.indexOf("-S")
             assertTrue("$quality should pass -S", index >= 0)
-            assertEquals("res,fps,vcodec:h264", args[index + 1])
+            assertEquals(sort, args[index + 1])
         }
     }
 
