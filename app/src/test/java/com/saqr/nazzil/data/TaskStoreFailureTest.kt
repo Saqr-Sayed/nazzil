@@ -5,7 +5,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -19,7 +21,10 @@ class TaskStoreFailureTest {
         var failUpdate = false
         var failDelete = false
 
-        override fun readAll(): List<DownloadTask> = rows.values.toList()
+        // Mirrors AppDatabase: task loads never carry the log column, and state updates never write it.
+        override fun readAll(): List<DownloadTask> = rows.values.map { it.copy(log = "") }
+
+        override fun readLog(id: String): String? = rows[id]?.log
 
         override fun insert(task: DownloadTask) {
             if (failInsert) throw IllegalStateException("disk full")
@@ -28,7 +33,8 @@ class TaskStoreFailureTest {
 
         override fun updateFull(task: DownloadTask) {
             if (failUpdate) throw IllegalStateException("disk full")
-            rows[task.id] = task
+            val current = rows[task.id] ?: throw IllegalStateException("missing row")
+            rows[task.id] = task.copy(log = current.log)
         }
 
         override fun updateProgressRow(
@@ -110,6 +116,56 @@ class TaskStoreFailureTest {
 
         assertNull(store.get("a")!!.speedBytesPerSec)
         assertNull(store.get("a")!!.etaSeconds)
+    }
+
+    @Test
+    fun reloadedStoreKeepsStoredLogWhenStateChanges() = runBlocking {
+        val dao = FakeTaskDao()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val store = TaskStore(dao, scope)
+            store.create(task("a"))
+            store.markDownloading("a")
+            store.setLog("a", "line-1\nline-2")
+            withTimeout(5_000) {
+                while (dao.rows["a"]?.log != "line-1\nline-2") delay(10)
+            }
+
+            // Process death: a new store loads rows without logs.
+            val second = TaskStore(dao, scope)
+            assertEquals("", second.get("a")!!.log)
+            second.markPaused("a")
+            assertEquals("line-1\nline-2", dao.rows["a"]!!.log)
+
+            assertEquals("line-1\nline-2", second.loadLog("a"))
+            assertEquals("line-1\nline-2", second.get("a")!!.log)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun requeueClearsLogEvenWhenItWasNotLoaded() = runBlocking {
+        val dao = FakeTaskDao()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val store = TaskStore(dao, scope)
+            store.create(task("a"))
+            store.markDownloading("a")
+            store.setLog("a", "old attempt")
+            withTimeout(5_000) {
+                while (dao.rows["a"]?.log != "old attempt") delay(10)
+            }
+            store.markPaused("a")
+
+            val second = TaskStore(dao, scope)
+            second.requeue("a")
+
+            assertEquals("", dao.rows["a"]!!.log)
+            assertEquals("", second.get("a")!!.log)
+        } finally {
+            scope.cancel()
+        }
     }
 
     @Test

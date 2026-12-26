@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class TaskStore(private val db: TaskDao, scope: CoroutineScope) {
     constructor(context: Context, scope: CoroutineScope) : this(AppDatabase(context.applicationContext), scope)
@@ -78,6 +79,7 @@ class TaskStore(private val db: TaskDao, scope: CoroutineScope) {
     /** Applies [transform] in memory and persists it, restoring the previous task if SQLite rejects the write. */
     private suspend fun mutateAndPersist(
         id: String,
+        writeLog: Boolean = false,
         transform: (DownloadTask) -> DownloadTask?,
     ): DownloadTask? {
         var before: DownloadTask? = null
@@ -93,8 +95,12 @@ class TaskStore(private val db: TaskDao, scope: CoroutineScope) {
             _tasks.value = TaskOrdering.sort(mutable)
             changed
         }
+        val previous = before!!
         return try {
-            submit { db.updateFull(updated) }
+            submit {
+                db.updateFull(updated)
+                if (writeLog || previous.log != updated.log) db.updateLog(updated.id, updated.log)
+            }
             updated
         } catch (e: Throwable) {
             synchronized(lock) {
@@ -102,7 +108,7 @@ class TaskStore(private val db: TaskDao, scope: CoroutineScope) {
                 val idx = list.indexOfFirst { it.id == id }
                 if (idx >= 0 && list[idx] == updated) {
                     val mutable = list.toMutableList()
-                    mutable[idx] = before!!
+                    mutable[idx] = previous
                     _tasks.value = TaskOrdering.sort(mutable)
                 }
             }
@@ -139,7 +145,7 @@ class TaskStore(private val db: TaskDao, scope: CoroutineScope) {
 
     suspend fun requeue(id: String): DownloadTask? {
         val now = System.currentTimeMillis()
-        return mutateAndPersist(id) { t ->
+        return mutateAndPersist(id, writeLog = true) { t ->
             if (t.status != TaskStatus.PAUSED && t.status != TaskStatus.FAILED && t.status != TaskStatus.QUEUED) return@mutateAndPersist null
             t.copy(
                 status = TaskStatus.QUEUED, progress = 0f, speedBytesPerSec = null, etaSeconds = null,
@@ -221,6 +227,17 @@ class TaskStore(private val db: TaskDao, scope: CoroutineScope) {
         }
     }
 
+    /** Loads a stored log on demand (for example after process death) without writing it back. */
+    suspend fun loadLog(id: String): String? {
+        val current = get(id) ?: return null
+        if (current.log.isNotEmpty()) return current.log
+        val stored = withContext(Dispatchers.IO) { db.readLog(id) }.orEmpty()
+        if (stored.isNotEmpty()) {
+            mutate(id, resort = false) { t -> if (t.log.isEmpty()) t.copy(log = TaskLog.cap(stored)) else null }
+        }
+        return stored
+    }
+
     /** Log-only update: keeps ordering untouched and persists through the ordered queue. */
     fun setLog(id: String, log: String) {
         val capped = TaskLog.cap(log)
@@ -232,7 +249,7 @@ class TaskStore(private val db: TaskDao, scope: CoroutineScope) {
         id: String, outputPath: String?, outputDir: String?, fileSize: Long?, log: String,
     ): DownloadTask? {
         val now = System.currentTimeMillis()
-        val updated = mutateAndPersist(id) { t ->
+        val updated = mutateAndPersist(id, writeLog = true) { t ->
             t.copy(
                 status = TaskStatus.COMPLETED, progress = 100f, speedBytesPerSec = null, etaSeconds = null,
                 errorCode = null, errorDetail = null, outputPath = outputPath ?: t.outputPath,
@@ -246,7 +263,7 @@ class TaskStore(private val db: TaskDao, scope: CoroutineScope) {
 
     suspend fun markFailed(id: String, code: ErrorCode, detail: String?, log: String): DownloadTask? {
         val now = System.currentTimeMillis()
-        val updated = mutateAndPersist(id) { t ->
+        val updated = mutateAndPersist(id, writeLog = true) { t ->
             // Never overwrite a pause request or a finished task with a failure.
             if (t.status == TaskStatus.PAUSED || t.status == TaskStatus.COMPLETED) return@mutateAndPersist null
             t.copy(

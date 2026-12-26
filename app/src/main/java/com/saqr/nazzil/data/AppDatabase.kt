@@ -46,7 +46,8 @@ class AppDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, D
 
     override fun readAll(): List<DownloadTask> {
         val result = mutableListOf<DownloadTask>()
-        readableDatabase.rawQuery("SELECT * FROM tasks", null).use { c ->
+        // The log column is loaded on demand; reading it for every task at startup is expensive.
+        readableDatabase.rawQuery("SELECT $TASK_COLUMNS FROM tasks", null).use { c ->
             while (c.moveToNext()) {
                 result += DownloadTask(
                     id = c.getString(c.getColumnIndexOrThrow("id")),
@@ -73,20 +74,28 @@ class AppDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, D
                     updatedAt = c.getLong(c.getColumnIndexOrThrow("updated_at")),
                     finishedAt = c.getLongOrNull("finished_at"),
                     optionsJson = c.getStringOrNull("options_json").orEmpty(),
-                    log = c.getStringOrNull("log").orEmpty(),
+                    log = "",
                 )
             }
         }
         return result
     }
 
+    override fun readLog(id: String): String? =
+        readableDatabase.rawQuery("SELECT log FROM tasks WHERE id = ?", arrayOf(id)).use { c ->
+            if (c.moveToFirst() && !c.isNull(0)) c.getString(0) else null
+        }
+
     override fun insert(task: DownloadTask) {
-        val rowId = writableDatabase.insertWithOnConflict(TABLE, null, task.toValues(), SQLiteDatabase.CONFLICT_REPLACE)
+        val rowId = writableDatabase.insertWithOnConflict(
+            TABLE, null, task.toValues(includeLog = true), SQLiteDatabase.CONFLICT_REPLACE,
+        )
         DbResults.inserted(rowId)
     }
 
     override fun updateFull(task: DownloadTask) {
-        val rows = writableDatabase.update(TABLE, task.toValues(), "id = ?", arrayOf(task.id))
+        // Logs have their own writer (updateLog); state updates must not overwrite an unloaded log with "".
+        val rows = writableDatabase.update(TABLE, task.toValues(includeLog = false), "id = ?", arrayOf(task.id))
         DbResults.updated(rows)
     }
 
@@ -117,7 +126,7 @@ class AppDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, D
         writableDatabase.delete(TABLE, "id = ?", arrayOf(id))
     }
 
-    private fun DownloadTask.toValues(): ContentValues = ContentValues().apply {
+    private fun DownloadTask.toValues(includeLog: Boolean): ContentValues = ContentValues().apply {
         put("id", id)
         put("url", url)
         put("title", title)
@@ -141,7 +150,7 @@ class AppDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, D
         put("updated_at", updatedAt)
         put("finished_at", finishedAt)
         put("options_json", optionsJson)
-        put("log", log)
+        if (includeLog) put("log", log)
     }
 
     private fun android.database.Cursor.getStringOrNull(name: String): String? {
@@ -163,6 +172,10 @@ class AppDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, D
         private const val DB_NAME = "nazzil.db"
         private const val DB_VERSION = 1
         private const val TABLE = "tasks"
+        private const val TASK_COLUMNS =
+            "id, url, title, thumbnail, uploader, duration, quality_label, status, progress, speed, eta, " +
+                "item_index, item_count, error_code, error_detail, output_path, output_dir, file_size, " +
+                "is_playlist, created_at, updated_at, finished_at, options_json"
     }
 }
 

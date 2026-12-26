@@ -538,6 +538,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _taskFilter.value = filter
     }
 
+    /** Opens the log sheet for a stored task: its log is loaded from SQLite on demand. */
+    fun loadTaskLog(id: String) {
+        viewModelScope.launch { container.taskStore.loadLog(id) }
+    }
+
     /** Opens the finished file with whichever app handles its MIME type. [context] must be the Activity. */
     fun openTask(context: Context, task: DownloadTask) {
         val intent = FileActions.viewIntent(context, task)

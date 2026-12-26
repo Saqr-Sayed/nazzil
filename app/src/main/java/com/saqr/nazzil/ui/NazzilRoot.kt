@@ -176,6 +176,7 @@ private fun TabShell(
                         onDeleteFile = viewModel::deleteFile,
                         onOpen = onOpenFile,
                         onShare = onShareFile,
+                        onLoadLog = viewModel::loadTaskLog,
                         onNewDownload = { viewModel.selectTab(Tab.HOME) },
                         modifier = Modifier.fillMaxSize(),
                     )

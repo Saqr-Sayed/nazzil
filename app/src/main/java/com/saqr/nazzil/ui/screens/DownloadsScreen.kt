@@ -76,6 +76,7 @@ fun DownloadsScreen(
     onDeleteFile: (DownloadTask) -> Unit,
     onOpen: (DownloadTask) -> Unit,
     onShare: (DownloadTask) -> Unit,
+    onLoadLog: (String) -> Unit,
     onNewDownload: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -84,6 +85,10 @@ fun DownloadsScreen(
     var deleteTarget by remember { mutableStateOf<DownloadTask?>(null) }
     var logTaskId by remember { mutableStateOf<String?>(null) }
     val logTask = logTaskId?.let { id -> allTasks.firstOrNull { it.id == id } }
+
+    LaunchedEffect(logTaskId) {
+        logTaskId?.let(onLoadLog)
+    }
 
     LaunchedEffect(messages) {
         messages.collect { resId ->
