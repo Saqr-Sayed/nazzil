@@ -313,7 +313,7 @@ class DownloadArgsBuilderTest {
         val args = build(opts {
             copy(
                 downloadSections = "*00:00:10-00:00:30", maxFilesizeMb = 25, concurrentFragments = 4,
-                limitRateKib = 500, retries = 3, proxy = "socks5://127.0.0.1:1080", useAria2 = true,
+                limitRateKib = 500, retries = 3, proxy = "socks5://127.0.0.1:1080",
             )
         }).args
         assertEquals("*00:00:10-00:00:30", args.after("--download-sections"))
@@ -322,7 +322,7 @@ class DownloadArgsBuilderTest {
         assertEquals("500K", args.after("--limit-rate"))
         assertEquals("3", args.after("--retries"))
         assertEquals("socks5://127.0.0.1:1080", args.after("--proxy"))
-        assertEquals("libaria2c.so", args.after("--downloader"))
+        assertFalse(args.contains("--downloader"))
     }
 
     @Test

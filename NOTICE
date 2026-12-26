@@ -26,7 +26,7 @@ yt-dlp
 
 youtubedl-android 0.18.1
   Artifacts: io.github.junkfood02.youtubedl-android:library:0.18.1,
-             :ffmpeg:0.18.1, :aria2c:0.18.1
+             :ffmpeg:0.18.1
   License: GNU General Public License v3.0
   Project: https://github.com/yausername/youtubedl-android
 
@@ -34,10 +34,6 @@ FFmpeg (packaged by youtubedl-android's ffmpeg artifact, built via Termux packag
   License: GNU General Public License v3.0
   Project: https://ffmpeg.org/
   Packaging build sources: https://github.com/termux/termux-packages
-
-aria2 (aria2c) (packaged by youtubedl-android's aria2c artifact)
-  License: GNU General Public License v2.0 or later
-  Project: https://aria2.github.io/
 
 Python 3.12 runtime and standard library (packaged inside youtubedl-android)
   License: Python Software Foundation License 2.0
@@ -64,7 +60,7 @@ Fonts
   Source: https://github.com/google/fonts/tree/main/ofl/ibmplexsansarabic
 
 Full license texts for the above (GPL-3.0, GPL-2.0, Unlicense, PSF-2.0, OFL
-for both fonts, and FFmpeg/aria2 notices) are bundled in the app under
+for both fonts, and FFmpeg notices) are bundled in the app under
 assets/licenses/ and can be read from Settings -> About -> Licenses.
 
 Nazzil is an independent project and is not affiliated with, endorsed by, or

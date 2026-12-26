@@ -52,7 +52,7 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true
-            // These are ZIP payloads (Python/FFmpeg/aria2c) named .so so they land in jniLibs; never strip them.
+            // These are ZIP payloads (Python/FFmpeg) named .so so they land in jniLibs; never strip them.
             keepDebugSymbols += "**/*.zip.so"
         }
         resources {
@@ -99,7 +99,6 @@ dependencies {
 
     implementation(libs.youtubedl.library)
     implementation(libs.youtubedl.ffmpeg)
-    implementation(libs.youtubedl.aria2c)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

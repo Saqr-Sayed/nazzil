@@ -114,7 +114,6 @@ fun optionsSummary(o: DownloadOptions): String {
     if ((o.maxFilesizeMb ?: 0) > 0) parts += stringResource(R.string.analyze_options_summary_maxsize)
     if ((o.limitRateKib ?: 0) > 0) parts += stringResource(R.string.analyze_options_summary_rate)
     if (o.proxy.isNotBlank()) parts += stringResource(R.string.analyze_options_summary_proxy)
-    if (o.useAria2) parts += stringResource(R.string.analyze_options_summary_aria2)
     if (!o.cookiesFile.isNullOrBlank()) parts += stringResource(R.string.analyze_options_summary_cookies)
     if (o.extraArgs.isNotBlank()) parts += stringResource(R.string.analyze_options_summary_extra)
     return if (parts.isEmpty()) {

@@ -235,17 +235,6 @@ class YtDlpOutputParserTest {
     }
 
     @Test
-    fun parsesAria2cProgressLine() {
-        val u = YtDlpOutputParser.parse("[#2089b0 1.2MiB/10MiB(12%) CN:1 DL:1.2MiB ETA:8s]")!!
-        assertEquals(12f, u.progress!!, 0.01f)
-        assertEquals((10.0 * mib).toLong(), u.sizeBytes)
-        assertEquals((1.2 * mib).toLong(), u.speedBytesPerSec)
-        assertEquals(8L, u.etaSeconds)
-        assertEquals(DownloadPhase.DOWNLOADING, u.status)
-        assertFalse(u.isPostProcessing)
-    }
-
-    @Test
     fun parsesPlainDecimalUnits() {
         val u = YtDlpOutputParser.parse("[download]  10.0% of ~ 10.00MB at 2.00MB/s ETA 00:05")!!
         assertEquals(10_000_000L, u.sizeBytes)

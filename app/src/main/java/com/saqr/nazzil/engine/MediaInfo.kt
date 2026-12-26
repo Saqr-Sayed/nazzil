@@ -120,7 +120,6 @@ data class DownloadOptions(
     val limitRateKib: Int? = null,
     val retries: Int = 10,
     val proxy: String = "",
-    val useAria2: Boolean = false,
     val extraArgs: String = "",
     val cookiesFile: String? = null,
     /** Temporary analysis JSON used with --load-info-json for single-video tasks. */

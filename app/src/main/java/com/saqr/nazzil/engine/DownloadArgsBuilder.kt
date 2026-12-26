@@ -174,10 +174,6 @@ object DownloadArgsBuilder {
             args += "--proxy"
             args += o.proxy.trim()
         }
-        if (o.useAria2) {
-            args += "--downloader"
-            args += "libaria2c.so"
-        }
         val cookies = o.cookiesFile?.trim()
         if (!cookies.isNullOrEmpty()) {
             args += "--cookies"

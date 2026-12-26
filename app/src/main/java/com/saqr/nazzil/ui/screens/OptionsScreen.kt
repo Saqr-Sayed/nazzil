@@ -550,12 +550,6 @@ fun OptionsScreen(
                         singleLine = true,
                         ltr = true,
                     )
-                    SwitchOption(
-                        title = stringResource(R.string.options_use_aria2),
-                        description = stringResource(R.string.options_use_aria2_desc),
-                        checked = draft.useAria2,
-                        onCheckedChange = { checked -> onUpdate { it.copy(useAria2 = checked) } },
-                    )
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()

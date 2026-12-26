@@ -41,9 +41,6 @@ object YtDlpOutputParser {
         """^\[(Merger|ExtractAudio|VideoConvertor|VideoRemuxer|Fixup\w+|EmbedThumbnail|EmbedSubtitle|Metadata|ThumbnailsConvertor|SubtitlesConvertor|SplitChapters|MoveFiles|ModifyChapters|SponsorBlock|Concatenate)]""",
         RegexOption.IGNORE_CASE,
     )
-    private val ariaRe = Regex("""^\[#([0-9A-Fa-f]+)\s+([\d.]+)\s*([KMGTP]?i?B)/([\d.]+)\s*([KMGTP]?i?B)\((\d+)%\)(.*)]$""", RegexOption.IGNORE_CASE)
-    private val ariaDlRe = Regex("""\bDL:([\d.]+)([KMGTP]?i?B)""", RegexOption.IGNORE_CASE)
-    private val ariaEtaRe = Regex("""\bETA:([0-9]+[hms][0-9hms]*)""", RegexOption.IGNORE_CASE)
 
     fun overallProgress(localPercent: Float, item: Int, count: Int): Float {
         val local = localPercent.coerceIn(0f, 100f)
@@ -78,21 +75,6 @@ object YtDlpOutputParser {
         }
     }
 
-    private fun parseAriaEta(text: String): Long? {
-        var total = 0L
-        var found = false
-        for (m in Regex("""(\d+)([hms])""").findAll(text.lowercase())) {
-            found = true
-            val n = m.groupValues[1].toLongOrNull() ?: continue
-            total += when (m.groupValues[2]) {
-                "h" -> n * 3600
-                "m" -> n * 60
-                else -> n
-            }
-        }
-        return if (found) total else null
-    }
-
     private fun unquote(s: String): String = s.trim().removeSurrounding("\"").trim()
 
     private fun unescapeQuoted(s: String): String = s.replace("\\\"", "\"").replace("\\\\", "\\")
@@ -125,20 +107,6 @@ object YtDlpOutputParser {
     fun parse(line: String, state: ParserState = ParserState()): OutputUpdate? {
         val raw = line.replace(ansi, "").trim()
         if (raw.isEmpty()) return null
-
-        // aria2c external downloader progress line
-        ariaRe.matchEntire(raw)?.let { m ->
-            val percent = m.groupValues[6].toFloatOrNull() ?: return@let
-            val total = bytes(m.groupValues[4], m.groupValues[5])
-            val rest = m.groupValues[7]
-            val speed = ariaDlRe.find(rest)?.let { d -> bytes(d.groupValues[1], d.groupValues[2]) }
-            val eta = ariaEtaRe.find(rest)?.let { e -> parseAriaEta(e.groupValues[1]) }
-            val (idx, count) = playlistFields(state)
-            return OutputUpdate(
-                progress = advanceProgress(state, percent), speedBytesPerSec = speed, etaSeconds = eta, sizeBytes = total,
-                playlistIndex = idx, playlistCount = count, status = DownloadPhase.DOWNLOADING,
-            )
-        }
 
         itemRe.find(raw)?.let { m ->
             val index = m.groupValues[1].toIntOrNull() ?: return@let

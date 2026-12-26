@@ -128,7 +128,6 @@
     <string name="analyze_options_summary_maxsize">Size limit</string>
     <string name="analyze_options_summary_rate">Speed limit</string>
     <string name="analyze_options_summary_proxy">Proxy</string>
-    <string name="analyze_options_summary_aria2">aria2c</string>
     <string name="analyze_options_summary_cookies">Cookies</string>
     <string name="analyze_options_summary_extra">Extra args</string>
     <string name="analyze_options_summary_playlist_folder">Playlist folder</string>
@@ -284,8 +283,6 @@
     <string name="options_proxy">HTTP/HTTPS proxy</string>
     <string name="options_proxy_placeholder">http://host:port</string>
     <string name="options_proxy_helper">Optional — supports http and socks5.</string>
-    <string name="options_use_aria2">Use aria2c</string>
-    <string name="options_use_aria2_desc">Faster downloader for large files when available.</string>
     <string name="options_cookies_label">Cookies file</string>
     <string name="options_cookies_none">No file</string>
     <string name="options_cookies_active">Active — %1$s</string>
@@ -390,7 +387,7 @@
     <string name="settings_engine_update">Update yt-dlp</string>
     <string name="settings_engine_updating">Updating engine…</string>
     <string name="settings_engine_blocked">Pause or finish active downloads before updating.</string>
-    <string name="settings_engine_note">Updates the yt-dlp script only; Python, FFmpeg and aria2c stay as bundled. If the new version fails to start, the previous one is restored automatically.</string>
+    <string name="settings_engine_note">Updates the yt-dlp script only; Python and FFmpeg stay as bundled. If the new version fails to start, the previous one is restored automatically.</string>
     <string name="engine_update_busy">Pause or finish active downloads first.</string>
     <string name="engine_update_done">yt-dlp updated to %1$s</string>
     <string name="engine_update_uptodate">yt-dlp %1$s is already up to date</string>

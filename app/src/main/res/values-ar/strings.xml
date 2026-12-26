@@ -128,7 +128,6 @@
     <string name="analyze_options_summary_maxsize">حد الحجم</string>
     <string name="analyze_options_summary_rate">حد السرعة</string>
     <string name="analyze_options_summary_proxy">وسيط</string>
-    <string name="analyze_options_summary_aria2">aria2c</string>
     <string name="analyze_options_summary_cookies">كوكيز</string>
     <string name="analyze_options_summary_extra">وسائط إضافية</string>
     <string name="analyze_options_summary_playlist_folder">مجلد القائمة</string>
@@ -284,8 +283,6 @@
     <string name="options_proxy">وسيط HTTP/HTTPS</string>
     <string name="options_proxy_placeholder">http://host:port</string>
     <string name="options_proxy_helper">اختياري — يدعم http وsocks5.</string>
-    <string name="options_use_aria2">استخدام aria2c</string>
-    <string name="options_use_aria2_desc">محرّك تنزيل أسرع للملفات الكبيرة عند توفره.</string>
     <string name="options_cookies_label">ملف الكوكيز</string>
     <string name="options_cookies_none">لا يوجد ملف</string>
     <string name="options_cookies_active">مفعّل — %1$s</string>
@@ -390,7 +387,7 @@
     <string name="settings_engine_update">تحديث yt-dlp</string>
     <string name="settings_engine_updating">جارٍ تحديث المحرك…</string>
     <string name="settings_engine_blocked">أوقف التنزيلات النشطة أو انتظر انتهاءها قبل التحديث.</string>
-    <string name="settings_engine_note">يُحدَّث سكربت yt-dlp فقط، وتبقى Python وFFmpeg وaria2c كما هي. إذا تعذّر تشغيل الإصدار الجديد تُستعاد النسخة السابقة تلقائياً.</string>
+    <string name="settings_engine_note">يُحدَّث سكربت yt-dlp فقط، وتبقى Python وFFmpeg كما هي. إذا تعذّر تشغيل الإصدار الجديد تُستعاد النسخة السابقة تلقائياً.</string>
     <string name="engine_update_busy">أوقف التنزيلات النشطة أو انتظر انتهاءها أولاً.</string>
     <string name="engine_update_done">تم تحديث yt-dlp إلى %1$s</string>
     <string name="engine_update_uptodate">الإصدار %1$s من yt-dlp محدّث بالفعل</string>

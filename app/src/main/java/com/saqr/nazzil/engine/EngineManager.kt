@@ -2,7 +2,6 @@ package com.saqr.nazzil.engine
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.yausername.aria2c.Aria2c
 import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDL.CanceledException
@@ -32,7 +31,7 @@ sealed interface EngineState {
     data class Failed(val detail: String) : EngineState
 }
 
-enum class InitPhase { CORE, FFMPEG, ARIA2, FINALIZING }
+enum class InitPhase { CORE, FFMPEG, FINALIZING }
 
 sealed interface UpdateOutcome {
     data class Updated(val version: String) : UpdateOutcome
@@ -75,8 +74,6 @@ class EngineManager(context: Context) {
                 withContext(Dispatchers.IO) { YoutubeDL.getInstance().init(appContext) }
                 _state.value = EngineState.Initializing(InitPhase.FFMPEG)
                 withContext(Dispatchers.IO) { FFmpeg.getInstance().init(appContext) }
-                _state.value = EngineState.Initializing(InitPhase.ARIA2)
-                withContext(Dispatchers.IO) { Aria2c.getInstance().init(appContext) }
                 _state.value = EngineState.Initializing(InitPhase.FINALIZING)
                 val v = readVersionOrThrow()
                 _state.value = EngineState.Ready(v)
